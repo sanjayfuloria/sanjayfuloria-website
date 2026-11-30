@@ -1,0 +1,24 @@
+# systemd unit for the Research Excellence Arena leaderboard API
+# Install:
+#   sudo cp research-arena.service /etc/systemd/system/
+#   sudo nano /etc/systemd/system/research-arena.service   # set RESET_PIN and the path to server.js
+#   sudo systemctl daemon-reload && sudo systemctl enable --now research-arena
+[Unit]
+Description=Research Excellence Arena leaderboard API
+After=network.target
+
+[Service]
+# Change this path if your website folder lives somewhere else
+ExecStart=/usr/bin/env node /var/www/sanjayfuloria-website/research-excellence/server/server.js
+Environment=PORT=8787
+Environment=HOST=127.0.0.1
+# Choose your own facilitator PIN. You type it on the presenter screen to export or reset.
+Environment=RESET_PIN=change-me
+# Scores are saved in /var/lib/research-arena/research-arena.json, outside the website folder
+StateDirectory=research-arena
+DynamicUser=yes
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target
