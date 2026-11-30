@@ -83,7 +83,7 @@ function readBody(req) {
 function player(b) {
   if (!validId(b.id)) return null;
   let p = db.players[b.id];
-  const name = str(b.name, 40), school = str(b.school, 30);
+  const name = str(b.name, 40), school = str(b.school, 60);
   if (!p) {
     if (!name) return null;
     p = db.players[b.id] = { name, school, scores: {}, t: Date.now() };

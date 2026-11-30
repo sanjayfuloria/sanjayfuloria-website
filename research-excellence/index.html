@@ -179,13 +179,12 @@ footer{border-top:1px solid var(--rule);padding:22px 0 34px;font-size:14px;color
 <div class="toast" id="toast"></div>
 
 <footer><div class="wrap">
-  Based on the session <em>Promoting Research Excellence and Innovation in Higher Education</em> by Prof. Sanjay Fuloria, Director, CDOE, IFHE Hyderabad. <a href="https://www.sanjayfuloria.tech">sanjayfuloria.tech</a>
+  Based on the session <em>Promoting Research Excellence and Innovation in Higher Education</em> by Prof. Sanjay Fuloria, Director, CDOE, IFHE Hyderabad. <a href="https://www.sanjayfuloria.tech">sanjayfuloria.tech</a> · <a href="#presenter">Instructor screen</a>
 </div></footer>
 
 <script>
 {
 /* ---------------- content from the deck ---------------- */
-const SCHOOLS=['IBS','FST','ILS','ISA','ISSS','CDOE','Other'];
 const QUIZ=[
  {q:'About how many international journals does One Nation One Subscription (ONOS) open up?',o:['3,000+','8,500+','13,000+','25,000+'],a:2,why:'ONOS gives access to 13,000+ journals from 30 publishers (slide 3).'},
  {q:'Which body did the Anusandhan National Research Foundation (ANRF) subsume?',o:['UGC','SERB','ICSSR','CSIR'],a:1,why:'ANRF, created by the 2023 Act, is the new apex funder and subsumed SERB (slide 6).'},
@@ -273,12 +272,12 @@ const ICON={
 const ACTS=[
  {id:'quiz',name:'Lightning Quiz',desc:'Fifteen timed questions from the whole session. Speed earns a bonus.',max:975,slide:'All sections'},
  {id:'numbers',name:'Guess the Number',desc:'How big is ONOS? How much is ANRF? Slide to your guess. Closer earns more.',max:990,slide:'Why now · slide 3'},
- {id:'match',name:'Match Masters',desc:'Boyer’s scholarships, the four Rs and the funding map. Wrong taps cost points.',max:980,slide:'Slides 5, 9, 13'},
+ {id:'match',name:'Match Masters',desc:'Boyer’s scholarships, the four Rs and the funding map. Pair them all, then lock in.',max:980,slide:'Slides 5, 9, 13'},
  {id:'sequence',name:'Put It in Order',desc:'The research pipeline, tool ladder, maturity curve and 12-month roadmap.',max:960,slide:'Slides 10, 22, 29, 31'},
  {id:'sort',name:'Red Flag or Green Light',desc:'Sort journal signals and AI uses. Accelerate, never outsource.',max:960,slide:'Slides 11, 12'},
  {id:'polls',name:'Room Pulse',desc:'Your biggest barrier, your institution’s maturity and a 5P self-check. See the room live.',max:300,slide:'Slides 7, 26, 29'},
  {id:'sprint',name:'Design Sprint',desc:'Plan your own classroom app on the six-box canvas. Get a ready AI prompt.',max:400,slide:'Slides 23, 34'},
- {id:'board',name:'Leaderboard',desc:'Who leads the room, and which school is ahead.',max:0,slide:'Live'}
+ {id:'board',name:'Leaderboard',desc:'Who leads the room, and which organization is ahead.',max:0,slide:'Live'}
 ];
 const ACT_MAX={quiz:975,numbers:990,match:980,sequence:960,sort:960,poll_barrier:100,poll_maturity:100,poll_5p:100,sprint:400};
 
@@ -355,14 +354,14 @@ function viewJoin(){
    <p class="muted" style="max-width:62ch">Quizzes and games built on today’s session. Play on your phone, earn points and watch the room’s leaderboard on the big screen.</p>
    <form class="panel" id="joinForm" style="max-width:520px">
      <label>Your name<input id="jName" maxlength="40" autocomplete="name" required placeholder="e.g. Dr. Anita Rao"></label>
-     <label style="margin-top:14px">Your school or unit<select id="jSchool">${SCHOOLS.map(s=>`<option>${s}</option>`).join('')}</select></label>
+     <label style="margin-top:14px">Your organization<input id="jOrg" maxlength="60" autocomplete="organization" required placeholder="e.g. Osmania University"></label>
      <button class="btn" style="margin-top:18px;width:100%">Enter the arena</button>
      <p class="small muted" style="margin:12px 0 0">Your name and scores appear on the session leaderboard. Nothing else is collected.</p>
    </form></div></section>`;
   $('#joinForm').addEventListener('submit',e=>{
-    e.preventDefault();const name=$('#jName').value.trim();if(!name){$('#jName').focus();return}
+    e.preventDefault();const name=$('#jName').value.trim(),org=$('#jOrg').value.trim().replace(/\s+/g,' ');if(!name){$('#jName').focus();return}if(!org){$('#jOrg').focus();return}
     const id=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2,14)).replace(/-/g,'');
-    me={id,name,school:$('#jSchool').value};store('me',me);
+    me={id,name,school:org};store('me',me);
     hashKey(id).then(k=>myKey=k);sync();updateChip();location.hash='#home';
   });
 }
@@ -457,29 +456,38 @@ function viewNumbers(){
 
 /* --- match --- */
 function viewMatch(){
-  let r=0,pts=0;const PER=70,PEN=20;
-  app.innerHTML=shell('Match Masters','Tap an item on the left, then its partner on the right. Each pair is worth 70 points, minus 20 for each wrong tap.','<div id="mt"></div>');
+  let r=0,pts=0;const PER=70;
+  app.innerHTML=shell('Match Masters','Pair every item on the left with one on the right, then lock in your matches. Each correct pair earns 70 points.','<div id="mt"></div>');
   const box=$('#mt');
   function show(){
     const R=MATCH[r];const left=shuffle(R.pairs.map((p,k)=>({t:p[0],k}))),right=shuffle(R.pairs.map((p,k)=>({t:p[1],k})));
-    const miss=R.pairs.map(()=>0);let sel=null,solved=0;
-    box.innerHTML=`<div class="panel"><div class="row small muted"><span>Round ${r+1} of ${MATCH.length}: ${esc(R.title)}</span><span style="margin-left:auto" class="mono" id="mp">${pts} pts</span></div>
-     <div class="progress"><i style="width:${r/MATCH.length*100}%"></i></div><p class="muted small">${esc(R.hint)}</p>
-     <div class="cols"><div class="stackcol">${left.map(x=>`<button class="tile" data-s="L" data-k="${x.k}">${esc(x.t)}</button>`).join('')}</div>
-     <div class="stackcol">${right.map(x=>`<button class="tile" data-s="R" data-k="${x.k}">${esc(x.t)}</button>`).join('')}</div></div><div id="fb"></div></div>`;
-    box.querySelectorAll('.tile').forEach(b=>b.onclick=()=>{
-      if(b.classList.contains('ok'))return;
-      if(b.dataset.s==='L'){box.querySelectorAll('[data-s=L]').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');sel=+b.dataset.k;return}
-      if(sel===null){toast('Pick an item on the left first');return}
-      const k=+b.dataset.k;const L=box.querySelector(`[data-s=L][data-k="${sel}"]`);
-      if(k===sel){L.classList.remove('sel');L.classList.add('ok');b.classList.add('ok');const got=Math.max(0,PER-PEN*miss[k]);pts+=got;solved++;$('#mp').textContent=pts+' pts';sel=null;
-        if(solved===R.pairs.length){$('#fb').innerHTML=`<button class="btn" style="margin-top:16px" id="nx">${r<MATCH.length-1?'Next round':'See my score'}</button>`;$('#nx').onclick=()=>{r++;r<MATCH.length?show():end()}}}
-      else{miss[sel]++;b.classList.remove('bad');void b.offsetWidth;b.classList.add('bad')}
-    });
+    const pair={};let sel=null,locked=false; // pair[leftKey]=rightKey
+    function draw(){
+      const used=new Set(Object.values(pair));const n=Object.keys(pair).length;
+      const num=k=>left.findIndex(x=>x.k===k)+1;
+      box.innerHTML=`<div class="panel"><div class="row small muted"><span>Round ${r+1} of ${MATCH.length}: ${esc(R.title)}</span><span style="margin-left:auto" class="mono">${pts} pts</span></div>
+       <div class="progress"><i style="width:${r/MATCH.length*100}%"></i></div><p class="muted small">${esc(R.hint)} Tap a left item, then its partner. Tap a paired item to undo.</p>
+       <div class="cols"><div class="stackcol">${left.map((x,i)=>{const st=locked?(pair[x.k]===x.k?'ok':'no'):(sel===x.k?'sel':'');return `<button class="tile ${st}" data-s="L" data-k="${x.k}" ${locked?'disabled':''}><b class="mono" style="color:var(--gold);margin-right:8px">${i+1}</b>${esc(x.t)}</button>`}).join('')}</div>
+       <div class="stackcol">${right.map(x=>{const lk=Object.keys(pair).find(l=>pair[l]===x.k);const st=locked&&lk!=null?(+lk===x.k?'ok':'no'):'';return `<button class="tile ${st}" data-s="R" data-k="${x.k}" ${locked?'disabled':''}>${lk!=null?`<b class="mono" style="color:var(--gold);margin-right:8px">${num(+lk)}</b>`:''}${esc(x.t)}</button>`}).join('')}</div></div>
+       <div id="fb">${locked?'':`<button class="btn" id="lk" style="margin-top:16px" ${n<R.pairs.length?'disabled':''}>Lock in my matches (${n}/${R.pairs.length})</button>`}</div></div>`;
+      if(locked)return;
+      box.querySelectorAll('[data-s=L]').forEach(b=>b.onclick=()=>{const k=+b.dataset.k;if(k in pair){delete pair[k];sel=k}else sel=(sel===k?null:k);draw()});
+      box.querySelectorAll('[data-s=R]').forEach(b=>b.onclick=()=>{const k=+b.dataset.k;const lk=Object.keys(pair).find(l=>pair[l]===k);
+        if(lk!=null){delete pair[lk];if(sel===null){sel=+lk;draw();return}}
+        if(sel===null){toast('Pick an item on the left first');return}
+        pair[sel]=k;sel=null;draw()});
+      $('#lk').onclick=()=>{
+        locked=true;const c=R.pairs.filter((_,k)=>pair[k]===k).length;const got=c*PER;pts+=got;draw();
+        $('#fb').innerHTML=`<div class="why"><b>${c} of ${R.pairs.length} correct, +${got}.</b><br>${R.pairs.map(p=>esc(p[0])+' \u2192 '+esc(p[1])).join('<br>')}</div>
+         <button class="btn" style="margin-top:14px" id="nx">${r<MATCH.length-1?'Next round':'See my score'}</button>`;
+        $('#nx').onclick=()=>{r++;r<MATCH.length?show():end()};
+      };
+    }
+    draw();
   }
   function end(){
     const first=award('match',pts);
-    box.innerHTML=`<div class="panel"><div class="big">${pts}</div><p>Every faculty member can be research-active in at least one of Boyer’s four scholarships.</p>${resultLine('match',pts,first)}
+    box.innerHTML=`<div class="panel"><div class="big">${pts}</div><p>Every faculty member can be research-active in at least one of Boyer\u2019s four scholarships.</p>${resultLine('match',pts,first)}
      <div class="row"><a class="btn" href="#sequence">Next game: Put It in Order</a><button class="btn ghost" id="again">Play again for practice</button></div></div>`;
     $('#again').onclick=viewMatch;
   }
@@ -558,10 +566,10 @@ function viewPolls(){
    <div class="panel"><h3>Which barrier holds you back most?</h3><p class="muted small">Slide 7</p>
      <div class="choice">${BARRIERS.map(b=>`<button class="opt ${polls.barrier===b[0]?'right':''}" data-b="${b[0]}">${b[1]}</button>`).join('')}</div>
      <div id="rb" style="margin-top:16px"></div></div>
-   <div class="panel"><h3>Where is our institution on the research maturity curve?</h3><p class="muted small">Slide 29</p>
+   <div class="panel"><h3>Where is your institution on the research maturity curve?</h3><p class="muted small">Slide 29</p>
      <div class="choice">${MATURITY.map((m,k)=>`<button class="opt ${polls.maturity===k+1?'right':''}" data-m="${k+1}"><b>Level ${k+1} · ${m[0]}.</b> <span class="muted">${m[1]}</span></button>`).join('')}</div>
      <div id="rm" style="margin-top:16px"></div></div>
-   <div class="panel"><h3>Score our institution on the 5Ps</h3><p class="muted small">Slide 26. 1 is weak, 5 is strong. Weakness in any one P caps the return on the other four.</p>
+   <div class="panel"><h3>Score your institution on the 5Ps</h3><p class="muted small">Slide 26. 1 is weak, 5 is strong. Weakness in any one P caps the return on the other four.</p>
      ${FIVEP.map((p,k)=>`<div style="margin:12px 0"><div><b>${p[0]}</b> <span class="muted small">${p[1]}</span></div><div class="seg" data-p="${k}">${[1,2,3,4,5].map(v=>`<button class="${fp[k]===v?'on':''}" data-v="${v}">${v}</button>`).join('')}</div></div>`).join('')}
      <button class="btn" id="fpSave">Submit my 5P scores</button><div id="rf" style="margin-top:16px"></div></div>`);
   function vote(key,val,act){polls[key]=val;store('polls',polls);const first=award(act,100);if(first)toast('+100 points');sync().then(refresh)}
@@ -629,7 +637,7 @@ function barsHTMLPlan(){
 
 /* --- leaderboard --- */
 function schoolRows(players){
-  const m={};players.forEach(p=>{const s=p.school||'Other';(m[s]=m[s]||{s,n:0,t:0});m[s].n++;m[s].t+=p.total});
+  const m={};players.forEach(p=>{const s=(p.school||'Other').trim();const k=s.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()||'other';(m[k]=m[k]||{s,n:0,t:0});m[k].n++;m[k].t+=p.total});
   return Object.values(m).map(x=>({...x,avg:Math.round(x.t/x.n)})).sort((a,b)=>b.avg-a.avg);
 }
 function medal(i){return i<3?`<span class="medal m${i+1}">${i+1}</span>`:`<span class="rank">${i+1}</span>`}
@@ -638,16 +646,16 @@ function boardTables(r,limit){
   const meIdx=myKey?r.players.findIndex(p=>p.k===myKey):-1;
   let rows=ps.map((p,i)=>`<tr class="${p.k===myKey?'me':''}"><td>${medal(i)}</td><td>${esc(p.name)}</td><td class="hide-sm muted">${esc(p.school)}</td><td class="num">${fmtInt(p.total)}</td></tr>`).join('');
   if(meIdx>=limit){const p=r.players[meIdx];rows+=`<tr class="me"><td>${medal(meIdx)}</td><td>${esc(p.name)}</td><td class="hide-sm muted">${esc(p.school)}</td><td class="num">${fmtInt(p.total)}</td></tr>`}
-  return {ind:`<table><thead><tr><th>#</th><th>Name</th><th class="hide-sm">School</th><th class="num">Points</th></tr></thead><tbody>${rows||'<tr><td colspan="4" class="muted">No players yet. Be the first.</td></tr>'}</tbody></table>`,
-   sch:`<table><thead><tr><th>#</th><th>School</th><th class="num">Players</th><th class="num">Avg points</th></tr></thead><tbody>${schoolRows(r.players).map((s,i)=>`<tr><td>${medal(i)}</td><td>${esc(s.s)}</td><td class="num">${s.n}</td><td class="num">${fmtInt(s.avg)}</td></tr>`).join('')||'<tr><td colspan="4" class="muted">No schools yet.</td></tr>'}</tbody></table>`};
+  return {ind:`<table><thead><tr><th>#</th><th>Name</th><th class="hide-sm">Organization</th><th class="num">Points</th></tr></thead><tbody>${rows||'<tr><td colspan="4" class="muted">No players yet. Be the first.</td></tr>'}</tbody></table>`,
+   sch:`<table><thead><tr><th>#</th><th>Organization</th><th class="num">Players</th><th class="num">Avg points</th></tr></thead><tbody>${schoolRows(r.players).map((s,i)=>`<tr><td>${medal(i)}</td><td>${esc(s.s)}</td><td class="num">${s.n}</td><td class="num">${fmtInt(s.avg)}</td></tr>`).join('')||'<tr><td colspan="4" class="muted">No organizations yet.</td></tr>'}</tbody></table>`};
 }
 function viewBoard(){
-  app.innerHTML=shell('Leaderboard','Updates every few seconds. Schools are ranked by average points per player.','<div id="bd"><div class="panel muted">Loading the room…</div></div>');
+  app.innerHTML=shell('Leaderboard','Updates every few seconds. Organizations are ranked by average points per player.','<div id="bd"><div class="panel muted">Loading the room…</div></div>');
   async function draw(){
     const r=await fetchRoom();const el=$('#bd');if(!el)return;
     if(!r){el.innerHTML=`<div class="panel"><h3>Offline mode</h3><p class="muted">The live leaderboard is not reachable, so your scores are saved on this device and will be sent when it reconnects.</p><div class="big">${fmtInt(total())}</div><p class="muted">your points</p></div>`;return}
     const t=boardTables(r,50);
-    el.innerHTML=`<div class="panel"><h3>Individuals · ${r.players.length} playing</h3>${t.ind}</div><div class="panel"><h3>Schools</h3>${t.sch}</div>`;
+    el.innerHTML=`<div class="panel"><h3>Individuals · ${r.players.length} playing</h3>${t.ind}</div><div class="panel"><h3>Organizations</h3>${t.sch}</div>`;
   }
   draw();clearInterval(roomTimer);roomTimer=setInterval(draw,4000);
 }
@@ -659,13 +667,13 @@ function viewPresenter(){
     <div class="panel"><h2>Live leaderboard</h2><div id="pInd" class="muted">Loading…</div></div>
     <div style="display:grid;gap:18px;align-content:start">
       <div class="panel" style="text-align:center"><h3>Join on your phone</h3><div class="qr" id="qr"></div><p class="mono small" style="margin:10px 0 0;word-break:break-all">${esc(join.replace(/^https?:\/\//,''))}</p></div>
-      <div class="panel"><h3>Schools</h3><div id="pSch"></div></div>
+      <div class="panel"><h3>Organizations</h3><div id="pSch"></div></div>
     </div>
     <div class="panel"><h3>Biggest barrier</h3><div id="pBar"></div></div>
     <div class="panel"><h3>Maturity curve</h3><div id="pMat"></div><h3 style="margin-top:18px">5P averages</h3><div id="pFp"></div></div>
     <div class="panel" style="grid-column:1/-1"><h3>Design sprint wall</h3><div id="pWall" class="wall"></div></div>
-    <details class="panel" style="grid-column:1/-1"><summary>Facilitator controls</summary>
-      <div class="row" style="margin-top:14px"><input id="pin" type="password" placeholder="Facilitator PIN" style="max-width:220px" autocomplete="off">
+    <details class="panel" style="grid-column:1/-1"><summary>Instructor controls (PIN needed)</summary>
+      <div class="row" style="margin-top:14px"><input id="pin" type="password" placeholder="Instructor PIN" style="max-width:220px" autocomplete="off">
       <button class="btn ghost" id="exp">Download results CSV</button><button class="btn ghost" id="rst">Reset the room</button><span id="pmsg" class="small muted"></span></div>
       <p class="small muted" style="margin-top:10px">Reset clears every score, poll and sprint on the server. Players keep their device copy, so ask them to reload after a reset only if you want a fresh start.</p>
     </details></div></section>`;
@@ -683,7 +691,7 @@ function viewPresenter(){
   draw();clearInterval(roomTimer);roomTimer=setInterval(draw,3000);
   $('#exp').onclick=async()=>{
     try{const d=await api('export',{pin:$('#pin').value});
-      const acts=Object.keys(ACT_MAX);const head=['name','school','total',...acts,'barrier','maturity','people','processes','platforms','partnerships','performance','course','objective','doing','data','question','level'];
+      const acts=Object.keys(ACT_MAX);const head=['name','organization','total',...acts,'barrier','maturity','people','processes','platforms','partnerships','performance','course','objective','doing','data','question','level'];
       const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
       const lines=[head.join(',')].concat(d.rows.map(x=>[x.name,x.school,x.total,...acts.map(a=>x.scores[a]??''),x.barrier,x.maturity,...[0,1,2,3,4].map(i=>x.fivep[i]??''),...['course','objective','doing','data','question','level'].map(k=>x.sprint?x.sprint[k]:'')].map(q).join(',')));
       const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/csv'}));a.download='research-arena-results.csv';a.click();$('#pmsg').textContent='Downloaded.';

@@ -51,7 +51,7 @@ The green dot in the app's top bar means a phone is connected to the live leader
 ## Running the session
 
 - Project `https://www.sanjayfuloria.tech/research-excellence/#presenter` on the big screen. It shows a QR code, the top ten, school standings, poll results and the sprint wall, refreshing every 3 seconds.
-- Before the session, open Facilitator controls at the bottom of the presenter screen, type your PIN and reset the room to clear test scores.
+- Before the session, open Instructor controls at the bottom of the presenter screen, type your PIN and reset the room to clear test scores.
 - After the session, use Download results CSV for the full record of scores, polls and sprint canvases.
 - Only the first attempt at each game counts. Replays are practice.
 
