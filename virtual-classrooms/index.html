@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Engage Lab: Virtual Classrooms and Student Engagement</title>
+<meta name="description" content="Games, scenarios and a class design challenge for the faculty session Virtual Classrooms and Collaboration Tools: Managing Participation and Student Engagement, by Prof. Sanjay Fuloria.">
+<link rel="icon" type="image/jpeg" href="/sanjay.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* Engage Lab: house style of sanjayfuloria.tech, amber and teal from the session deck */
+:root{
+  --ink:#0e0e0e;--ink2:#17160f;--ink3:#211f17;--rule:#2f2c22;
+  --parch:#f3eddc;--cream:#e8e0cc;--muted:#a59d86;--gold:#f2a33a;--gold2:#f7c26b;
+  --teal:#2fb39a;--coral:#e8664f;--card:#1b1a14;
+  --fd:'Playfair Display',Georgia,serif;--fb:'Source Sans 3',system-ui,sans-serif;--fm:'JetBrains Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--ink);color:var(--cream);font:17px/1.55 var(--fb);overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:var(--gold)}
+button{font:inherit;cursor:pointer}
+input,select,textarea{font:16px/1.4 var(--fb);color:var(--parch);background:var(--ink2);border:1px solid var(--rule);border-radius:10px;padding:12px 14px;width:100%}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+textarea{min-height:76px;resize:vertical}
+h1,h2,h3{font-family:var(--fd);color:var(--parch);line-height:1.08;margin:0 0 .4em;text-wrap:balance}
+h1{font-size:clamp(32px,6vw,52px)}h2{font-size:clamp(26px,4vw,36px)}h3{font-size:21px}
+p{margin:0 0 1em}
+.wrap{max-width:1100px;margin:0 auto;padding:0 max(4vw,16px)}
+.muted{color:var(--muted)}.small{font-size:14px}
+.mono{font-family:var(--fm)}
+
+/* top bar */
+.top{position:sticky;top:0;z-index:20;background:rgba(14,14,14,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--rule)}
+.top .wrap{display:flex;align-items:center;gap:12px;min-height:60px;flex-wrap:wrap}
+.brand{font-family:var(--fd);font-weight:700;color:var(--parch);text-decoration:none;font-size:18px;margin-right:auto}
+.brand span{color:var(--gold)}
+.chip{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--rule);border-radius:999px;padding:6px 12px;font-size:14px;background:var(--ink2);color:var(--cream);text-decoration:none}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--muted)}
+.dot.on{background:var(--teal);box-shadow:0 0 0 3px rgba(47,179,154,.2)}
+.dot.off{background:var(--coral)}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:10px 20px;border-radius:12px;border:1px solid var(--gold);background:var(--gold);color:#1a1404;font-weight:700;text-decoration:none}
+.btn:hover{background:var(--gold2)}
+.btn.ghost{background:transparent;color:var(--gold)}
+.btn.ghost:hover{background:rgba(242,163,58,.12)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+
+/* hero */
+.hero{padding:clamp(28px,5vw,56px) 0 20px;background:radial-gradient(1200px 400px at 85% -10%,rgba(242,163,58,.18),transparent 60%)}
+.eyebrow{font-size:15px;color:var(--gold);font-weight:600;margin-bottom:8px}
+.scorecard{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:22px 0 4px}
+.stat{background:var(--card);border:1px solid var(--rule);border-radius:16px;padding:16px}
+.stat b{display:block;font-family:var(--fm);font-size:clamp(24px,4.5vw,36px);color:var(--gold2);line-height:1.1}
+.stat span{font-size:14px;color:var(--muted)}
+
+/* activity grid */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;padding:18px 0 48px}
+.act{position:relative;display:flex;flex-direction:column;gap:6px;text-align:left;background:var(--parch);color:#1d1a12;border:0;border-radius:18px;padding:20px 20px 18px;min-height:190px;box-shadow:0 1px 0 rgba(255,255,255,.4) inset,0 10px 24px rgba(0,0,0,.35);transition:transform .15s}
+.act:hover{transform:translateY(-3px)}
+.act h3{color:#15120a;margin:0}
+.act p{font-size:15px;margin:0;color:#4a4436}
+.act .pts{margin-top:auto;font-family:var(--fm);font-size:13px;color:#8a5a12}
+.act .slide{font-size:12.5px;font-weight:700;color:#8a5a12}
+.act.done{background:#dbe9e1}
+.act.done::after{content:"Played";position:absolute;top:14px;right:14px;font-size:12px;font-weight:700;background:var(--teal);color:#fff;border-radius:999px;padding:3px 10px}
+.sym{width:44px;height:44px;border-radius:12px;background:#15120a;display:grid;place-items:center}
+.sym svg{width:26px;height:26px}
+
+/* game screens */
+.screen{padding:24px 0 60px}
+.back{background:none;border:0;color:var(--muted);padding:8px 0;font-size:15px}
+.back:hover{color:var(--gold)}
+.panel{background:var(--card);border:1px solid var(--rule);border-radius:18px;padding:clamp(16px,3vw,28px);margin:14px 0}
+.progress{height:8px;background:var(--ink3);border-radius:99px;overflow:hidden;margin:6px 0 16px}
+.progress i{display:block;height:100%;background:var(--gold);transition:width .3s linear}
+.timer i{background:var(--teal)}
+.opts{display:grid;gap:10px;margin-top:14px}
+.opt{display:block;width:100%;text-align:left;padding:14px 16px;border-radius:12px;border:1px solid var(--rule);background:var(--ink2);color:var(--parch);min-height:52px}
+.opt:hover:not(:disabled){border-color:var(--gold)}
+.opt.right{background:rgba(47,179,154,.18);border-color:var(--teal)}
+.opt.wrong{background:rgba(232,102,79,.16);border-color:var(--coral)}
+.opt:disabled{cursor:default}
+.why{margin-top:14px;padding:12px 14px;border-left:3px solid var(--gold);background:var(--ink2);border-radius:0 10px 10px 0;font-size:15px}
+.big{font-family:var(--fm);font-size:clamp(34px,8vw,64px);color:var(--gold2);line-height:1}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(30px);opacity:0;background:var(--gold);color:#1a1404;font-weight:700;padding:12px 20px;border-radius:999px;transition:.3s;z-index:50;pointer-events:none}
+.toast.show{opacity:1;transform:translateX(-50%)}
+
+/* numbers */
+.slider{width:100%;accent-color:var(--gold);padding:0;border:0;background:none;height:44px}
+.guess{font-family:var(--fm);font-size:clamp(28px,6vw,44px);color:var(--parch)}
+
+/* match */
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:12px}
+.tile{width:100%;text-align:left;padding:12px 14px;border-radius:12px;border:1px solid var(--rule);background:var(--ink2);color:var(--parch);min-height:52px;font-size:15.5px}
+.tile.sel{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold) inset}
+.tile.ok{background:rgba(47,179,154,.2);border-color:var(--teal);color:#cfeee6}
+.tile.bad{animation:shake .35s}
+.tile.no{background:rgba(232,102,79,.16);border-color:var(--coral)}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.stackcol{display:grid;gap:10px;align-content:start}
+
+/* sequence */
+.seq{display:flex;flex-wrap:wrap;gap:10px;min-height:56px;padding:10px;border:1px dashed var(--rule);border-radius:14px;margin:8px 0 14px}
+.seq .tile{width:auto}
+.seq .tile b{font-family:var(--fm);color:var(--gold);margin-right:8px}
+
+/* sort */
+.sortcard{background:var(--parch);color:#1d1a12;border-radius:18px;padding:28px 22px;min-height:150px;display:grid;place-items:center;text-align:center;font-size:clamp(19px,3vw,24px);font-family:var(--fd);box-shadow:0 14px 30px rgba(0,0,0,.4)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.two .btn{min-height:60px;font-size:17px}
+.btn.red{background:var(--coral);border-color:var(--coral);color:#fff}
+.btn.green{background:var(--teal);border-color:var(--teal);color:#fff}
+
+/* bars */
+.bars{display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr) 3em;gap:10px;align-items:center;font-size:15px}
+.bar .track{height:22px;background:var(--ink3);border-radius:6px;overflow:hidden}
+.bar .track i{display:block;height:100%;background:var(--gold);border-radius:6px;transition:width .5s}
+.bar .n{font-family:var(--fm);text-align:right}
+.seg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.seg button{min-height:44px;border-radius:10px;border:1px solid var(--rule);background:var(--ink2);color:var(--parch);font-family:var(--fm)}
+.seg button.on{background:var(--gold);color:#1a1404;border-color:var(--gold)}
+.choice{display:grid;gap:8px}
+
+/* board */
+table{width:100%;border-collapse:collapse}
+th,td{padding:10px 8px;border-bottom:1px solid var(--rule);text-align:left}
+th{font-size:13px;color:var(--muted);font-weight:600}
+td.num,th.num{text-align:right;font-family:var(--fm);white-space:nowrap}
+tr.me td{background:rgba(242,163,58,.12)}
+.rank{font-family:var(--fm);color:var(--gold);width:2.5em}
+.medal{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;font-family:var(--fm);font-size:13px;font-weight:700;color:#1a1404}
+.m1{background:#e9c54f}.m2{background:#c8cbd0}.m3{background:#cf8d55}
+
+/* presenter */
+.pres{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px;padding:18px 0 40px}
+.pres .panel{margin:0}
+.pres h2{font-size:28px}
+.pres table td{font-size:20px;padding:12px 8px}
+.qr{background:#fff;padding:12px;border-radius:12px;display:inline-block}
+.wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.note{background:var(--parch);color:#1d1a12;border-radius:14px;padding:14px;font-size:14.5px}
+.note b{font-family:var(--fd);font-size:16px;display:block}
+.note dl{margin:6px 0 0}.note dt{font-weight:700;color:#8a5a12;font-size:12.5px}.note dd{margin:0 0 4px}
+details summary{cursor:pointer;color:var(--muted)}
+pre{white-space:pre-wrap;background:var(--ink2);border:1px solid var(--rule);border-radius:12px;padding:14px;font:14px/1.5 var(--fm);color:var(--parch);overflow-x:auto}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+label{display:grid;gap:6px;font-weight:600;font-size:15px}
+label small{font-weight:400;color:var(--muted)}
+footer{border-top:1px solid var(--rule);padding:22px 0 34px;font-size:14px;color:var(--muted)}
+
+@media(max-width:820px){.pres{grid-template-columns:1fr}}
+@media(max-width:600px){
+  .scorecard{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.stat{padding:12px}
+  .cols,.fields{grid-template-columns:1fr}
+  .bar{grid-template-columns:minmax(0,7em) minmax(0,1fr) 2.5em;font-size:14px}
+  .hide-sm{display:none}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* ---- Engage Lab additions ---- */
+.cloud{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline;justify-content:center;padding:10px 4px;min-height:80px}
+.cloud span{font-family:var(--fd);color:var(--parch);line-height:1.1}
+.cloud span:nth-child(3n+1){color:var(--gold2)}.cloud span:nth-child(3n+2){color:var(--teal)}
+.buckets{display:grid;gap:10px;margin-top:16px}
+.buckets.b3{grid-template-columns:repeat(3,minmax(0,1fr))}.buckets.b4{grid-template-columns:repeat(2,minmax(0,1fr))}
+.buckets .btn{min-height:58px;font-size:16px;flex-direction:column;gap:0;line-height:1.2}
+.buckets .btn small{font-weight:600;font-size:12.5px;opacity:.85}
+.b-P{background:#6b7275;border-color:#6b7275;color:#fff}.b-A{background:#7fb7a4;border-color:#7fb7a4;color:#0e1a16}
+.b-C{background:var(--teal);border-color:var(--teal);color:#fff}.b-I{background:var(--gold);border-color:var(--gold);color:#1a1404}
+.b-B{background:#4f8fbf;border-color:#4f8fbf;color:#fff}.b-E{background:var(--coral);border-color:var(--coral);color:#fff}.b-G{background:#8f6fc4;border-color:#8f6fc4;color:#fff}
+.scen{background:var(--parch);color:#1d1a12;border-radius:18px;padding:22px;box-shadow:0 14px 30px rgba(0,0,0,.4)}
+.scen .tagline{font-size:13px;font-weight:700;color:#8a5a12;text-transform:uppercase;letter-spacing:.06em}
+.scen h3{color:#15120a;margin:6px 0 8px}.scen p{color:#3e382b;margin:0}
+.strip{display:flex;height:46px;border-radius:10px;overflow:hidden;background:var(--ink3);border:1px solid var(--rule)}
+.strip .blk{display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:700;text-align:center;padding:0 2px;border-right:1px solid rgba(0,0,0,.25);overflow:hidden;line-height:1.1}
+.strip.sm{height:28px}.strip.sm .blk{font-size:0}
+.k-P{background:#6b7275;color:#fff}.k-A{background:#7fb7a4;color:#0e1a16}.k-C{background:var(--teal);color:#fff}.k-I{background:var(--gold);color:#1a1404}
+.palette{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:12px}
+.palette button{border:0;border-radius:12px;padding:10px 12px;text-align:left;min-height:62px;font-weight:700;font-size:15px}
+.palette button small{display:block;font-weight:600;font-size:12px;opacity:.85}
+.palette button:disabled{opacity:.35;cursor:not-allowed}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}
+.metric{background:var(--ink2);border:1px solid var(--rule);border-radius:12px;padding:12px}
+.metric b{display:block;font-family:var(--fm);font-size:24px;color:var(--parch)}
+.metric span{font-size:13px;color:var(--muted)}
+.metric.ok b{color:var(--teal)}.metric.bad b{color:var(--coral)}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--muted);margin-top:8px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.vs{display:flex;align-items:center;gap:18px;justify-content:center;padding:6px 0}
+.vs .big{font-size:48px}
+@media(max-width:600px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.buckets.b3{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="#home">Engage <span>Lab</span></a>
+  <a class="chip" href="#board" id="meChip" hidden><span class="dot" id="net"></span><span id="meName"></span><b class="mono" id="meScore">0</b></a>
+</div></header>
+
+<main id="app"></main>
+<div class="toast" id="toast"></div>
+
+<footer><div class="wrap">
+  Based on the session <em>Virtual Classrooms and Collaboration Tools: Managing Participation and Student Engagement</em> by Prof. Sanjay Fuloria, Director, CDOE, IFHE Hyderabad. CUAP MMTTC, 5 December 2026. <a href="https://www.sanjayfuloria.tech">sanjayfuloria.tech</a> · <a href="#presenter">Instructor screen</a>
+</div></footer>
+
+<script>
+{
+/* ---------------- content from the deck ---------------- */
+const QUIZ=[
+ {q:'Which of these is NOT one of the three dimensions of engagement?',o:['Behavioural','Emotional','Cognitive','Financial'],a:3,why:'Fredricks, Blumenfeld and Paris (2004): behavioural (doing), emotional (feeling) and cognitive (thinking). Slide 7.'},
+ {q:'LMS logins and cameras-on counts mainly measure which dimension?',o:['Behavioural','Emotional','Cognitive','All three equally'],a:0,why:'They show that students are present, not that they are thinking. A student can be visibly present and cognitively absent. Slide 7.'},
+ {q:'Of Moore’s three types of interaction, which is most often neglected online?',o:['Learner and content','Learner and instructor','Learner and learner','None of them'],a:2,why:'Collaboration tools add the most value by enabling learner and learner interaction. Moore (1989), slide 8.'},
+ {q:'In the Community of Inquiry, which presence means students feel they are with real people?',o:['Teaching presence','Social presence','Cognitive presence','Virtual presence'],a:1,why:'Social presence builds the trust students need before they will risk being wrong in public. Slide 9.'},
+ {q:'What does ICAP stand for?',o:['Interactive, Constructive, Active, Passive','Instruct, Check, Apply, Practise','Inquiry, Content, Assessment, Presence','Individual, Collaborative, Asynchronous, Paced'],a:0,why:'Chi and Wylie (2014). Learning gains rise from Passive to Interactive. Slide 10.'},
+ {q:'Answering a multiple choice poll is which ICAP mode?',o:['Passive','Active','Constructive','Interactive'],a:1,why:'A poll asks students to manipulate or select, which is Active. It does not ask them to generate anything new. Slide 10.'},
+ {q:'Roughly how often should a live online class change its activity?',o:['Every 2 minutes','Every 10 minutes or so','Every 30 minutes','Once per class'],a:1,why:'Keep lecture segments to about ten minutes, then switch the mode. Slide 18.'},
+ {q:'You ask a question and nobody answers. How long should you wait before rescuing?',o:['Under 2 seconds','About 8 to 10 seconds','A full minute','Do not wait, answer it yourself'],a:1,why:'Silence is often thinking time. Wait, then switch to chat or a quick poll. Slide 21.'},
+ {q:'What is a good length for a breakout room task?',o:['2 to 3 minutes','8 to 12 minutes','30 to 40 minutes','The whole class'],a:1,why:'Tight time, with a visible timer, keeps groups focused. Slide 20.'},
+ {q:'Which tool did Google retire at the end of 2024, a reminder to learn categories rather than tools?',o:['Google Meet','Google Classroom','Jamboard','Google Forms'],a:2,why:'Tools change every year. The categories stay stable. Slide 13.'},
+ {q:'What is the main purpose of a chat waterfall?',o:['To save chat history','Everyone answers before anyone is influenced','To test typing speed','To replace the LMS forum'],a:1,why:'Everyone types, then all send together. Quiet students get the same voice as confident ones. Slide 4.'},
+ {q:'Which is a guardrail when using GenAI as a teaching assistant?',o:['Paste student records to get better feedback','Never paste identifiable student data','Skip checking outputs to save time','Hide AI use from students'],a:1,why:'Verify every output, protect student data and disclose AI use. Slide 25.'}
+];
+
+const LENS={key:'lens',title:'Engagement Lens',sub:'Is this signal behavioural, emotional or cognitive? 60 points for every right call.',
+ buckets:[['B','Behavioural','doing'],['E','Emotional','feeling'],['G','Cognitive','thinking']],
+ cards:[
+  ['Logs in to the LMS every day','B'],['Submits every quiz on time','B'],['Turns the camera on in breakout rooms','B'],
+  ['Says “I finally feel part of this class”','E'],['Rates today’s class 5 out of 5 on an interest pulse','E'],['Volunteers a personal example without being asked','E'],
+  ['Asks “Would this still hold if the data were skewed?”','G'],['Connects today’s idea to a concept from last unit','G'],['Revises an answer after reading peer feedback','G']],
+ end:'Clicks are not learning. Combine one signal from each dimension.'};
+const ICAP={key:'icap',title:'ICAP Ladder',sub:'Which mode of engagement does each activity reach? 60 points for every right call.',
+ buckets:[['P','Passive','receiving'],['A','Active','manipulating'],['C','Constructive','generating'],['I','Interactive','co-creating']],
+ cards:[
+  ['Watching a recorded lecture video','P'],['Listening to the teacher explain a slide','P'],['Reading slides shared before class','P'],
+  ['Answering a poll','A'],['Highlighting key lines in a PDF','A'],['Clicking a thumbs-up reaction','A'],
+  ['Writing a muddiest point in your own words','C'],['Drawing a concept map of the topic','C'],['Creating an example from your own context','C'],
+  ['Debating a case in a breakout room','I'],['Replying to a peer’s post with a counter-argument','I'],['Co-writing a group solution in a shared document','I']],
+ end:'A poll is good. A task where students generate or co-create is better.'};
+
+const MATCH=[
+ {title:'Moore’s three interactions',hint:'Slide 8.',pairs:[['Learner and content','Working through a simulation and problem set'],['Learner and instructor','Personal feedback on a draft'],['Learner and learner','Peer review inside a group project']]},
+ {title:'Community of Inquiry',hint:'Slide 9.',pairs:[['Teaching presence','Clear structure, deadlines and facilitation'],['Social presence','Trust and a sense of being with real people'],['Cognitive presence','Building meaning through reflection and discussion']]},
+ {title:'Tools by purpose',hint:'Slide 13. Learn the category, then pick the tool.',pairs:[['Live classroom','Zoom, Google Meet, Microsoft Teams'],['Learning management','Moodle, Google Classroom, Canvas'],['Polls and quizzes','Mentimeter, Slido, Kahoot!'],['Visual collaboration','Miro, Padlet, Microsoft Whiteboard'],['Co-authoring','Google Docs, Microsoft 365'],['National platforms','SWAYAM, NPTEL']]}
+];
+
+const RESCUE=[
+ {tag:'Silence',title:'Twenty faces, zero answers',text:'You ask “Any questions?” Nobody responds. Three seconds pass.',o:[
+  ['Wait 8 to 10 seconds, then ask everyone to type one thing they are unsure about in the chat.',100,'Waiting gives thinking time, and the chat lowers the stakes. Everyone can respond at once.'],
+  ['Launch a quick yes or no poll straight away.',50,'Better than moving on, but you skipped the thinking time and a poll only reaches Active.'],
+  ['Say “Okay, it seems clear” and move on.',0,'Silence is rarely understanding. You have lost your only signal.']]},
+ {tag:'Dominant voices',title:'The same person, again',text:'One participant has answered every question so far. Others have gone quiet.',o:[
+  ['Thank them warmly, then say “Let’s hear from someone new” and run a chat-first round.',100,'You protect the eager student and open space for everyone else.'],
+  ['Message them privately and ask them to hold back.',50,'Can work later, but it does not bring the quiet students in right now.'],
+  ['Mute them.',0,'Public correction damages social presence for the whole room.']]},
+ {tag:'Disruption',title:'An uninvited guest',text:'An unknown participant starts sharing offensive content on screen.',o:[
+  ['Stop participant screen share, remove the user, lock the room or enable the waiting room, then continue calmly.',100,'Act through platform settings first. Prevention next time: passcodes, waiting room, host-only sharing.'],
+  ['End the meeting for everyone and reschedule.',50,'Safe, but you lose the class. The settings would have fixed it in seconds.'],
+  ['Argue with the intruder on the call.',0,'It gives the disruptor exactly the attention they want.']]},
+ {tag:'Breakout rooms',title:'Nothing to report',text:'Groups come back from a breakout and have nothing to say.',o:[
+  ['Next time give a clear task, a tight time, roles and a visible output such as one slide per group.',100,'A visible output creates accountability and gives you something to show at report back.'],
+  ['Assign a reporter in each group.',50,'Roles help, but without a clear task and output the reporter has little to report.'],
+  ['Make the breakouts longer.',0,'More time on a vague task produces more drift, not more learning.']]},
+ {tag:'Network',title:'Your connection drops',text:'Your internet cuts out for two minutes in the middle of class.',o:[
+  ['Have a co-host, slides shared in advance and an asynchronous task students switch to.',100,'Plan for failure before class. Students keep learning while you reconnect.'],
+  ['Ask students to stay on and chat among themselves.',50,'Some will, many will leave. There is no task to anchor them.'],
+  ['Apologise later and extend the class by 30 minutes.',0,'Students have other commitments. The lost time is rarely recovered.']]},
+ {tag:'Cameras',title:'A wall of black screens',text:'Most cameras are off and you feel you are talking to nobody.',o:[
+  ['Explain why cameras help, invite them for small group work, respect reasons and offer other ways to take part.',100,'Cameras are a behavioural signal. Many students have real reasons: bandwidth, shared rooms, privacy.'],
+  ['Ask for cameras on only during breakout rooms.',50,'A reasonable middle path, but it misses the other ways students can show engagement.'],
+  ['Make cameras mandatory or mark students absent.',0,'This penalises students with poor bandwidth or shared spaces, and does not guarantee thinking.']]},
+ {tag:'Forum',title:'The ghost town forum',text:'Your forum prompt “What do you think about digital transformation?” got three posts in a week.',o:[
+  ['Rewrite it to require a choice and two peer replies, with two deadlines: post by Wednesday, reply by Friday.',100,'A strong prompt requires a position and interaction. It moves students up to Interactive.'],
+  ['Make posting compulsory for marks, same prompt.',50,'You will get posts, but shallow ones. The prompt is the real problem.'],
+  ['Reply to every post yourself to show you care.',0,'Instructors who answer everything can crowd out student to student discussion.']]}
+];
+
+const BLOCKS={
+ lecture:['Mini-lecture',10,'P'],video:['Video clip',5,'P'],
+ poll:['Poll',5,'A'],waterfall:['Chat waterfall',5,'A'],annotate:['Annotate slide',5,'A'],quiz:['Quick quiz',5,'A'],
+ report:['Report back',5,'C'],exit:['Exit ticket',5,'C'],qa:['Muddiest point',5,'C'],
+ tps:['Think-pair-share',10,'I'],breakout:['Breakout task',10,'I'],doc:['Shared document',10,'I']
+};
+const MODE={P:'Passive',A:'Active',C:'Constructive',I:'Interactive'};
+
+const CHALLENGES=[['cameras','Black screens, cameras off'],['silence','Silence when I ask questions'],['network','Network and device problems'],['integrity','Assessment and integrity'],['overload','Too many tools to learn'],['understanding','Not knowing if they understand']];
+const PLATFORMS=[['zoom','Zoom'],['meet','Google Meet'],['teams','Microsoft Teams'],['webex','Webex'],['other','Other']];
+
+const ICON={
+ waterfall:'<path d="M4 5h16M4 10h12M4 15h8" stroke="#f2a33a" stroke-width="2.4" stroke-linecap="round"/><path d="M18 13v7m-3-3l3 3 3-3" stroke="#2fb39a" stroke-width="2" fill="none" stroke-linecap="round"/>',
+ quiz:'<path d="M5 4h10a3 3 0 013 3v10l-3-2H5a2 2 0 01-2-2V6a2 2 0 012-2z" fill="#f2a33a"/><path d="M8.5 8a2 2 0 113 1.7c-.6.4-1 .8-1 1.5M10.5 13.2v.3" stroke="#15120a" stroke-width="1.6" fill="none" stroke-linecap="round"/>',
+ lens:'<circle cx="7" cy="12" r="4" fill="#4f8fbf"/><circle cx="12" cy="8" r="4" fill="#e8664f" opacity=".9"/><circle cx="17" cy="12" r="4" fill="#8f6fc4" opacity=".9"/>',
+ icap:'<rect x="2" y="16" width="4.5" height="5" rx="1" fill="#6b7275"/><rect x="7.2" y="12" width="4.5" height="9" rx="1" fill="#7fb7a4"/><rect x="12.4" y="8" width="4.5" height="13" rx="1" fill="#2fb39a"/><rect x="17.6" y="3" width="4.5" height="18" rx="1" fill="#f2a33a"/>',
+ match:'<circle cx="6" cy="7" r="3" fill="#f2a33a"/><circle cx="6" cy="17" r="3" fill="#f7c26b"/><rect x="15" y="4" width="6" height="6" rx="1.5" fill="#f7c26b"/><rect x="15" y="14" width="6" height="6" rx="1.5" fill="#f2a33a"/><path d="M9 7l6 10M9 17l6-10" stroke="#2fb39a" stroke-width="1.6"/>',
+ rescue:'<circle cx="12" cy="12" r="8.5" fill="none" stroke="#e8664f" stroke-width="3.2"/><circle cx="12" cy="12" r="4" fill="none" stroke="#f3eddc" stroke-width="2.2"/><path d="M6 6l3 3M18 6l-3 3M6 18l3-3M18 18l-3-3" stroke="#f3eddc" stroke-width="2.2"/>',
+ plan:'<rect x="2" y="9" width="5" height="6" rx="1" fill="#6b7275"/><rect x="7.5" y="9" width="3" height="6" rx="1" fill="#7fb7a4"/><rect x="11" y="9" width="6" height="6" rx="1" fill="#f2a33a"/><rect x="17.5" y="9" width="4.5" height="6" rx="1" fill="#2fb39a"/><path d="M2 5h20M2 19h20" stroke="#a59d86" stroke-width="1.4"/>',
+ polls:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2" stroke="#f2a33a" stroke-width="2.6" stroke-linecap="round"/>',
+ board:'<path d="M7 4h10v4a5 5 0 01-10 0z" fill="#f2a33a"/><path d="M7 6H4a3 3 0 003 4M17 6h3a3 3 0 01-3 4" stroke="#f2a33a" stroke-width="1.6" fill="none"/><path d="M12 13v4M8 20h8" stroke="#f7c26b" stroke-width="2"/>'
+};
+const ACTS=[
+ {id:'waterfall',name:'Chat Waterfall',desc:'One word or phrase: what is the hardest part of teaching online? Watch the room’s word wall grow.',max:100,slide:'Warm-up · slide 4'},
+ {id:'quiz',name:'Lightning Quiz',desc:'Twelve timed questions on the frameworks, tools and techniques. Speed earns a bonus.',max:780,slide:'All sections'},
+ {id:'lens',name:'Engagement Lens',desc:'Behavioural, emotional or cognitive? Sort nine real classroom signals.',max:540,slide:'Slides 7, 24'},
+ {id:'icap',name:'ICAP Ladder',desc:'Passive, active, constructive or interactive? Place twelve activities on the ladder.',max:720,slide:'Slide 10'},
+ {id:'match',name:'Match Masters',desc:'Moore’s interactions, the three presences and tools by purpose. Pair them all, then lock in.',max:720,slide:'Slides 8, 9, 13'},
+ {id:'rescue',name:'Rescue the Class',desc:'Seven real moments: silence, black screens, an intruder, a dead forum. What do you do?',max:700,slide:'Slides 20, 21, 23'},
+ {id:'plan',name:'Build a 60-Minute Class',desc:'Design a live class block by block. See student-active time and your ICAP peak, then post to the wall.',max:600,slide:'Slides 18, 27'},
+ {id:'polls',name:'Room Pulse',desc:'Your biggest challenge, your platform and your confidence before and after today.',max:300,slide:'Slides 4, 15'},
+ {id:'board',name:'Leaderboard',desc:'Who leads the room, and which institution is ahead.',max:0,slide:'Live'}
+];
+const ACT_MAX={waterfall:100,quiz:780,lens:540,icap:720,match:720,rescue:700,plan:600,poll_challenge:100,poll_platform:100,poll_conf:100};
+const NEXT={waterfall:'quiz',quiz:'lens',lens:'icap',icap:'match',match:'rescue',rescue:'plan',plan:'polls',polls:'board'};
+
+/* ---------------- helpers ---------------- */
+const $=s=>document.querySelector(s);
+const app=$('#app');
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function fmtInt(v){return Math.round(v).toLocaleString('en-IN')}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem('vcl_'+k));localStorage.setItem('vcl_'+k,JSON.stringify(v))}catch(e){return null}}
+function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('show'),2200)}
+function icon(id){return '<span class="sym"><svg viewBox="0 0 24 24" aria-hidden="true">'+ICON[id]+'</svg></span>'}
+function actName(id){const a=ACTS.find(x=>x.id===id);return a?a.name:''}
+
+let me=store('me');
+let scores=store('scores')||{};
+let polls=store('polls')||{};
+let word=store('word')||'';
+let plan=store('plan')||null;
+let myKey=null, online=null, room=null, roomTimer=null;
+
+/* ---------------- server sync ---------------- */
+const API='api/';
+async function api(path,body){
+  const r=await fetch(API+path,{method:body?'POST':'GET',headers:body?{'Content-Type':'application/json'}:undefined,body:body?JSON.stringify(body):undefined,cache:'no-store'});
+  if(!r.ok){const e=new Error('HTTP '+r.status);e.status=r.status;throw e}
+  const ct=r.headers.get('content-type')||'';
+  if(!ct.includes('json'))throw new Error('not json');
+  return r.json();
+}
+function setNet(v){online=v;const d=$('#net');if(d){d.className='dot '+(v?'on':'off');d.title=v?'Connected to the live room':'Offline. Scores are saved on this device.'}}
+async function hashKey(id){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(id));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,10)}catch(e){return null}}
+async function sync(){
+  if(!me)return;
+  const who={id:me.id,name:me.name,school:me.school};
+  try{
+    await api('join',who);
+    for(const [k,v] of Object.entries(scores))await api('score',{...who,activity:k,points:v});
+    for(const [k,v] of Object.entries(polls))await api('poll',{...who,poll:k,value:v});
+    if(word)await api('word',{...who,word});
+    if(plan&&plan.submitted)await api('plan',{...who,title:plan.title,blocks:plan.blocks});
+    setNet(true);
+  }catch(e){setNet(false);clearTimeout(sync.t);sync.t=setTimeout(sync,15000)}
+}
+async function fetchRoom(){try{room=await api('state');setNet(true)}catch(e){setNet(false)}return room}
+
+function total(){return Object.values(scores).reduce((a,b)=>a+b,0)}
+function award(act,pts){
+  pts=Math.max(0,Math.min(ACT_MAX[act],Math.round(pts)));
+  const first=!(act in scores);
+  if(first){scores[act]=pts;store('scores',scores);sync()}
+  updateChip();return first;
+}
+function updateChip(){
+  if(!me)return;$('#meChip').hidden=false;const w=me.name.split(/\s+/);$('#meName').textContent=(/^(dr|prof|mr|ms|mrs)\.?$/i.test(w[0])&&w[1]?w[1]:w[0]).slice(0,14);$('#meScore').textContent=fmtInt(total());
+}
+function played(id){if(id==='polls')return ['poll_challenge','poll_platform','poll_conf'].every(k=>k in scores);return id in scores}
+function resultLine(act,pts,first){
+  return first?'<p>You earned <b class="mono">'+pts+'</b> points. They are on the leaderboard now.</p>'
+   :'<p>Practice round: <b class="mono">'+pts+'</b> points. Only your first attempt counts, and that was <b class="mono">'+(scores[act]||0)+'</b>.</p>';
+}
+function endButtons(act){const n=NEXT[act];return `<div class="row">${n?`<a class="btn" href="#${n}">Next: ${actName(n)}</a>`:''}<button class="btn ghost" id="again">Play again for practice</button></div>`}
+
+/* ---------------- views ---------------- */
+function viewJoin(){
+  app.innerHTML=`<section class="hero"><div class="wrap">
+   <div class="eyebrow">CUAP MMTTC · 5 December 2026</div>
+   <h1>Engage Lab: managing participation in virtual classrooms</h1>
+   <p class="muted" style="max-width:62ch">Games, scenarios and a class design challenge built on today’s session. Play on your phone, earn points and watch the room on the big screen.</p>
+   <form class="panel" id="joinForm" style="max-width:520px">
+     <label>Your name<input id="jName" maxlength="40" autocomplete="name" required placeholder="e.g. Dr. Anita Rao"></label>
+     <label style="margin-top:14px">Your institution<input id="jOrg" maxlength="60" autocomplete="organization" required placeholder="e.g. Central University of Andhra Pradesh"></label>
+     <button class="btn" style="margin-top:18px;width:100%">Enter the lab</button>
+     <p class="small muted" style="margin:12px 0 0">Your name, institution and scores appear on the session leaderboard. Nothing else is collected.</p>
+   </form></div></section>`;
+  $('#joinForm').addEventListener('submit',e=>{
+    e.preventDefault();const name=$('#jName').value.trim(),org=$('#jOrg').value.trim().replace(/\s+/g,' ');if(!name){$('#jName').focus();return}if(!org){$('#jOrg').focus();return}
+    const id=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2,14)).replace(/-/g,'');
+    me={id,name,school:org};store('me',me);
+    hashKey(id).then(k=>myKey=k);sync();updateChip();location.hash='#home';
+  });
+}
+
+function viewHome(){
+  const games=ACTS.filter(a=>a.max);const done=games.filter(a=>played(a.id)).length;
+  app.innerHTML=`<section class="hero"><div class="wrap">
+   <div class="eyebrow">Welcome, ${esc(me.name)} · ${esc(me.school)}</div>
+   <h1>Engage Lab</h1>
+   <p class="muted" style="max-width:64ch">Every activity models a technique from the session while it tests the idea behind it. Start with the Chat Waterfall. Your first attempt at each game counts. Replays are practice.</p>
+   <div class="scorecard">
+     <div class="stat"><b id="hTotal">${fmtInt(total())}</b><span>your points</span></div>
+     <div class="stat"><b id="hRank">–</b><span>your rank</span></div>
+     <div class="stat"><b>${done}/${games.length}</b><span>played</span></div>
+   </div></div></section>
+   <section class="wrap"><div class="grid">${ACTS.map(a=>`
+     <button class="act ${a.max&&played(a.id)?'done':''}" data-go="${a.id}">
+       ${icon(a.id)}<span class="slide">${a.slide}</span><h3>${a.name}</h3><p>${a.desc}</p>
+       <span class="pts">${a.max?'Up to '+a.max+' points':'Live standings'}</span>
+     </button>`).join('')}</div></section>`;
+  app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>location.hash='#'+b.dataset.go);
+  fetchRoom().then(r=>{if(!r||!myKey)return;const i=r.players.findIndex(p=>p.k===myKey);if(i>=0&&$('#hRank'))$('#hRank').textContent='#'+(i+1)+' of '+r.players.length});
+}
+
+function shell(title,sub,inner){
+  return `<section class="screen"><div class="wrap"><button class="back" onclick="location.hash='#home'">← All activities</button>
+   <h2>${title}</h2>${sub?`<p class="muted">${sub}</p>`:''}${inner}</div></section>`;
+}
+
+/* --- word cloud --- */
+function cloudHTML(words,scale){
+  if(!words||!words.length)return '<p class="muted small" style="text-align:center">Words will appear here as people send them.</p>';
+  const m=Math.max(...words.map(w=>w.n));scale=scale||1;
+  return '<div class="cloud">'+shuffle(words).map(w=>`<span style="font-size:${Math.round((16+26*(w.n/m))*scale)}px">${esc(w.w)}</span>`).join('')+'</div>';
+}
+
+/* --- chat waterfall --- */
+function viewWaterfall(){
+  app.innerHTML=shell('Chat Waterfall','Type one word or a short phrase. Hold it until your facilitator says “go”, then everyone sends together. 100 points.',`
+   <form class="panel" id="wf"><h3>What is the single hardest part of teaching online?</h3>
+    <input id="wIn" maxlength="40" placeholder="e.g. black screens" value="${esc(word)}" autocomplete="off">
+    <div class="row" style="margin-top:14px"><button class="btn">Send to the wall</button><span class="small muted" id="wmsg">${word?'Sent. You can change it.':''}</span></div></form>
+   <div class="panel"><h3>The room’s word wall</h3><div id="wc"></div></div>
+   <div class="panel"><p style="margin:0"><b>Why this works:</b> everyone answers before anyone is influenced. The quiet participant has the same voice as the confident one.</p></div>`);
+  $('#wf').addEventListener('submit',async e=>{
+    e.preventDefault();const v=$('#wIn').value.trim();if(!v){$('#wIn').focus();return}
+    word=v;store('word',word);const first=award('waterfall',100);toast(first?'+100 points':'Updated');$('#wmsg').textContent='Sent. You can change it.';
+    await sync();refresh();
+  });
+  async function refresh(){const r=await fetchRoom();const el=$('#wc');if(!el)return;el.innerHTML=r?cloudHTML(r.words):(word?cloudHTML([{w:word,n:1}]):'')+'<p class="muted small" style="text-align:center">The room wall appears when the live service is connected.</p>'}
+  refresh();clearInterval(roomTimer);roomTimer=setInterval(refresh,5000);
+}
+
+/* --- quiz --- */
+function viewQuiz(){
+  const qs=QUIZ.map(q=>{const idx=shuffle(q.o.map((_,i)=>i));return {...q,o:idx.map(i=>q.o[i]),a:idx.indexOf(q.a)}});
+  let i=0,pts=0,right=0,t0=0,tick=null;const LIMIT=20;
+  app.innerHTML=shell('Lightning Quiz','Twenty seconds per question. A correct answer earns 45 points plus up to 20 for speed.','<div id="qz"></div>');
+  const box=$('#qz');
+  function show(){
+    const q=qs[i];t0=Date.now();
+    box.innerHTML=`<div class="panel"><div class="row small muted"><span>Question ${i+1} of ${qs.length}</span><span style="margin-left:auto" class="mono">${pts} pts</span></div>
+     <div class="progress timer"><i id="tb" style="width:100%"></i></div>
+     <h3>${esc(q.q)}</h3><div class="opts">${q.o.map((o,j)=>`<button class="opt" data-j="${j}">${esc(o)}</button>`).join('')}</div><div id="fb"></div></div>`;
+    box.querySelectorAll('.opt').forEach(b=>b.onclick=()=>answer(+b.dataset.j));
+    clearInterval(tick);tick=setInterval(()=>{const left=LIMIT-(Date.now()-t0)/1000;const tb=$('#tb');if(!tb){clearInterval(tick);return}tb.style.width=Math.max(0,left/LIMIT*100)+'%';if(left<=0)answer(-1)},100);
+  }
+  function answer(j){
+    clearInterval(tick);const q=qs[i];const left=Math.max(0,LIMIT-(Date.now()-t0)/1000);
+    const ok=j===q.a;let got=0;if(ok){got=45+Math.round(20*left/LIMIT);pts+=got;right++}
+    box.querySelectorAll('.opt').forEach((b,k)=>{b.disabled=true;if(k===q.a)b.classList.add('right');else if(k===j)b.classList.add('wrong')});
+    $('#fb').innerHTML=`<div class="why"><b>${j<0?'Time’s up.':ok?'Correct, +'+got+'.':'Not quite.'}</b> ${esc(q.why)}</div>
+      <button class="btn" style="margin-top:14px" id="nx">${i<qs.length-1?'Next question':'See my score'}</button>`;
+    $('#nx').onclick=()=>{i++;i<qs.length?show():end()};$('#nx').focus();
+  }
+  function end(){
+    const first=award('quiz',pts);
+    box.innerHTML=`<div class="panel"><div class="big">${pts}</div><p class="muted">${right} of ${qs.length} correct</p>${resultLine('quiz',pts,first)}${endButtons('quiz')}</div>`;
+    $('#again').onclick=viewQuiz;
+  }
+  show();
+}
+
+/* --- classify (lens and icap) --- */
+function viewClassify(D){
+  const deck=shuffle(D.cards);let i=0,pts=0,right=0;const tally={};D.buckets.forEach(b=>tally[b[0]]=[0,0]);
+  app.innerHTML=shell(D.title,D.sub,'<div id="cl"></div>');
+  const box=$('#cl');const lab=k=>D.buckets.find(b=>b[0]===k)[1];
+  function show(){
+    const c=deck[i];
+    box.innerHTML=`<div class="panel"><div class="row small muted"><span>Card ${i+1} of ${deck.length}</span><span style="margin-left:auto" class="mono">${pts} pts</span></div>
+     <div class="progress"><i style="width:${i/deck.length*100}%"></i></div>
+     <div class="sortcard">${esc(c[0])}</div>
+     <div class="buckets b${D.buckets.length}">${D.buckets.map(b=>`<button class="btn b-${b[0]}" data-v="${b[0]}">${b[1]}<small>${b[2]}</small></button>`).join('')}</div><div id="fb"></div></div>`;
+    box.querySelectorAll('.buckets .btn').forEach(b=>b.onclick=()=>{
+      const ok=b.dataset.v===c[1];tally[c[1]][1]++;if(ok){pts+=60;right++;tally[c[1]][0]++}
+      box.querySelectorAll('.buckets .btn').forEach(x=>{x.disabled=true;if(x.dataset.v!==c[1])x.style.opacity=.35});
+      $('#fb').innerHTML=`<div class="why"><b>${ok?'Right call, +60.':'Not this time.'}</b> This one is <b>${esc(lab(c[1]))}</b>.</div>
+       <button class="btn" style="margin-top:14px" id="nx">${i<deck.length-1?'Next card':'See my score'}</button>`;
+      $('#nx').onclick=()=>{i++;i<deck.length?show():end()};$('#nx').focus();
+    });
+  }
+  function end(){
+    const first=award(D.key,pts);
+    box.innerHTML=`<div class="panel"><div class="big">${pts}</div><p class="muted">${right} of ${deck.length} right</p>
+     ${barsHTML(D.buckets.map(b=>[b[1],tally[b[0]][0],tally[b[0]][0]+'/'+tally[b[0]][1]]))}
+     <p style="margin-top:16px">${esc(D.end)}</p>${resultLine(D.key,pts,first)}${endButtons(D.key)}</div>`;
+    $('#again').onclick=()=>viewClassify(D);
+  }
+  show();
+}
+
+/* --- match --- */
+function viewMatch(){
+  let r=0,pts=0;const PER=60;
+  app.innerHTML=shell('Match Masters','Pair every item on the left with one on the right, then lock in. Each correct pair earns 60 points.','<div id="mt"></div>');
+  const box=$('#mt');
+  function show(){
+    const R=MATCH[r];const left=shuffle(R.pairs.map((p,k)=>({t:p[0],k}))),right=shuffle(R.pairs.map((p,k)=>({t:p[1],k})));
+    const pair={};let sel=null,locked=false;
+    function draw(){
+      const n=Object.keys(pair).length;const num=k=>left.findIndex(x=>x.k===k)+1;
+      box.innerHTML=`<div class="panel"><div class="row small muted"><span>Round ${r+1} of ${MATCH.length}: ${esc(R.title)}</span><span style="margin-left:auto" class="mono">${pts} pts</span></div>
+       <div class="progress"><i style="width:${r/MATCH.length*100}%"></i></div><p class="muted small">${esc(R.hint)} Tap a left item, then its partner. Tap a paired item to undo.</p>
+       <div class="cols"><div class="stackcol">${left.map((x,i)=>{const st=locked?(pair[x.k]===x.k?'ok':'no'):(sel===x.k?'sel':'');return `<button class="tile ${st}" data-s="L" data-k="${x.k}" ${locked?'disabled':''}><b class="mono" style="color:var(--gold);margin-right:8px">${i+1}</b>${esc(x.t)}</button>`}).join('')}</div>
+       <div class="stackcol">${right.map(x=>{const lk=Object.keys(pair).find(l=>pair[l]===x.k);const st=locked&&lk!=null?(+lk===x.k?'ok':'no'):'';return `<button class="tile ${st}" data-s="R" data-k="${x.k}" ${locked?'disabled':''}>${lk!=null?`<b class="mono" style="color:var(--gold);margin-right:8px">${num(+lk)}</b>`:''}${esc(x.t)}</button>`}).join('')}</div></div>
+       <div id="fb">${locked?'':`<button class="btn" id="lk" style="margin-top:16px" ${n<R.pairs.length?'disabled':''}>Lock in my matches (${n}/${R.pairs.length})</button>`}</div></div>`;
+      if(locked)return;
+      box.querySelectorAll('[data-s=L]').forEach(b=>b.onclick=()=>{const k=+b.dataset.k;if(k in pair){delete pair[k];sel=k}else sel=(sel===k?null:k);draw()});
+      box.querySelectorAll('[data-s=R]').forEach(b=>b.onclick=()=>{const k=+b.dataset.k;const lk=Object.keys(pair).find(l=>pair[l]===k);
+        if(lk!=null){delete pair[lk];if(sel===null){sel=+lk;draw();return}}
+        if(sel===null){toast('Pick an item on the left first');return}
+        pair[sel]=k;sel=null;draw()});
+      $('#lk').onclick=()=>{
+        locked=true;const c=R.pairs.filter((_,k)=>pair[k]===k).length;const got=c*PER;pts+=got;draw();
+        $('#fb').innerHTML=`<div class="why"><b>${c} of ${R.pairs.length} correct, +${got}.</b><br>${R.pairs.map(p=>esc(p[0])+' → '+esc(p[1])).join('<br>')}</div>
+         <button class="btn" style="margin-top:14px" id="nx">${r<MATCH.length-1?'Next round':'See my score'}</button>`;
+        $('#nx').onclick=()=>{r++;r<MATCH.length?show():end()};
+      };
+    }
+    draw();
+  }
+  function end(){
+    const first=award('match',pts);
+    box.innerHTML=`<div class="panel"><div class="big">${pts}</div><p>Choose the interaction first and the tool second.</p>${resultLine('match',pts,first)}${endButtons('match')}</div>`;
+    $('#again').onclick=viewMatch;
+  }
+  show();
+}
+
+/* --- rescue the class --- */
+function viewRescue(){
+  const sc=RESCUE.map(s=>({...s,o:shuffle(s.o)}));let i=0,pts=0,best=0;
+  app.innerHTML=shell('Rescue the Class','Seven moments every online teacher meets. Pick your move. The best move earns 100 points, a partial fix earns 50.','<div id="rs"></div>');
+  const box=$('#rs');
+  function show(){
+    const s=sc[i];
+    box.innerHTML=`<div class="panel"><div class="row small muted"><span>Moment ${i+1} of ${sc.length}</span><span style="margin-left:auto" class="mono">${pts} pts</span></div>
+     <div class="progress"><i style="width:${i/sc.length*100}%"></i></div>
+     <div class="scen"><div class="tagline">${esc(s.tag)}</div><h3>${esc(s.title)}</h3><p>${esc(s.text)}</p></div>
+     <div class="opts">${s.o.map((o,j)=>`<button class="opt" data-j="${j}">${esc(o[0])}</button>`).join('')}</div><div id="fb"></div></div>`;
+    box.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+      const o=s.o[+b.dataset.j];pts+=o[1];if(o[1]===100)best++;
+      box.querySelectorAll('.opt').forEach((x,k)=>{x.disabled=true;const v=s.o[k][1];if(v===100)x.classList.add('right');else if(x===b)x.classList.add('wrong')});
+      $('#fb').innerHTML=`<div class="why"><b>${o[1]===100?'Best move, +100.':o[1]===50?'Partial fix, +50.':'That makes it worse, +0.'}</b> ${esc(o[2])}${o[1]<100?'<br><span class="muted">Best move: '+esc(s.o.find(x=>x[1]===100)[2])+'</span>':''}</div>
+       <button class="btn" style="margin-top:14px" id="nx">${i<sc.length-1?'Next moment':'See my score'}</button>`;
+      $('#nx').onclick=()=>{i++;i<sc.length?show():end()};$('#nx').focus();
+    });
+  }
+  function end(){
+    const first=award('rescue',pts);
+    box.innerHTML=`<div class="panel"><div class="big">${pts}</div><p class="muted">${best} of ${sc.length} best moves</p><p>Most difficult moments are design problems. Prevent them with settings, structure and a plan B.</p>${resultLine('rescue',pts,first)}${endButtons('rescue')}</div>`;
+    $('#again').onclick=viewRescue;
+  }
+  show();
+}
+
+/* --- build a 60-minute class --- */
+function planMetrics(bl){
+  let tot=0,act=0,run=0,longest=0,peak=-1;const order='PACI';
+  bl.forEach(id=>{const b=BLOCKS[id];tot+=b[1];if(b[2]==='P'){run+=b[1];longest=Math.max(longest,run)}else{act+=b[1];run=0}peak=Math.max(peak,order.indexOf(b[2]))});
+  const pct=tot?act/tot:0;
+  const sTot=tot===60?150:Math.max(0,150-Math.abs(60-tot)*15);
+  const sAct=Math.round(150*Math.min(1,pct/0.6));
+  const sRun=longest<=10?150:Math.max(0,150-(longest-10)*15);
+  const sPeak=[0,50,100,150][peak]||0;
+  return {tot,act,pct,longest,peak:peak>=0?order[peak]:'',changes:Math.max(0,bl.length-1),score:tot===0?0:sTot+sAct+sRun+sPeak,parts:{sTot,sAct,sRun,sPeak}};
+}
+function stripHTML(bl,cls){
+  if(!bl.length)return `<div class="strip ${cls||''}"><div class="blk muted" style="flex:1;color:var(--muted)">Your class timeline appears here</div></div>`;
+  return `<div class="strip ${cls||''}">${bl.map(id=>{const b=BLOCKS[id];return `<div class="blk k-${b[2]}" style="flex:${b[1]}" title="${esc(b[0])} · ${b[1]} min">${esc(b[0])}</div>`}).join('')}</div>`;
+}
+function viewPlan(){
+  let bl=(plan&&plan.blocks)?plan.blocks.slice():[];let title=(plan&&plan.title)||'';
+  app.innerHTML=shell('Build a 60-Minute Class','Pick a topic you teach. Add blocks in order until you reach exactly 60 minutes. Aim for students active most of the time, no passive stretch over 10 minutes, and at least one interactive task.',`
+   <div class="panel"><label>Topic of your class<input id="pt" maxlength="80" value="${esc(title)}" placeholder="e.g. Time value of money, Organic reactions, Indian Constitution"></label>
+    <div style="margin-top:16px" id="strip"></div>
+    <div class="legend">${Object.entries(MODE).map(([k,v])=>`<span><i class="k-${k}"></i>${v}</span>`).join('')}</div>
+    <div class="metrics" id="mx"></div>
+    <div class="row"><button class="btn ghost" id="undo">Undo last block</button><button class="btn ghost" id="clr">Clear</button></div></div>
+   <div class="panel"><h3>Add a block</h3><div class="palette" id="pal"></div></div>
+   <div class="panel" id="res"></div>`);
+  $('#pt').oninput=e=>{title=e.target.value;save()};
+  function save(){plan=Object.assign({},plan,{blocks:bl.slice(),title});store('plan',plan)}
+  function draw(){
+    const m=planMetrics(bl);
+    $('#strip').innerHTML=stripHTML(bl);
+    $('#mx').innerHTML=`<div class="metric ${m.tot===60?'ok':m.tot>60?'bad':''}"><b>${m.tot}/60</b><span>minutes planned</span></div>
+     <div class="metric ${m.pct>=0.6?'ok':''}"><b>${Math.round(m.pct*100)}%</b><span>students active</span></div>
+     <div class="metric ${m.tot&&m.longest<=10?'ok':m.longest>10?'bad':''}"><b>${m.longest} min</b><span>longest passive stretch</span></div>
+     <div class="metric ${m.peak==='I'?'ok':''}"><b>${m.peak?MODE[m.peak]:'–'}</b><span>ICAP peak</span></div>`;
+    $('#pal').innerHTML=Object.entries(BLOCKS).map(([id,b])=>`<button class="k-${b[2]}" data-b="${id}" ${m.tot+b[1]>60?'disabled':''}>${esc(b[0])}<small>${b[1]} min · ${MODE[b[2]]}</small></button>`).join('');
+    $('#pal').querySelectorAll('[data-b]').forEach(x=>x.onclick=()=>{bl.push(x.dataset.b);save();draw()});
+    const tips=[];
+    if(m.tot<60)tips.push('Add '+(60-m.tot)+' more minutes.');
+    if(m.longest>10)tips.push('Break up the passive stretch of '+m.longest+' minutes with a poll or a chat waterfall.');
+    if(m.tot&&m.pct<0.6)tips.push('Students are active for only '+Math.round(m.pct*100)+'% of the time. Swap a lecture block for an activity.');
+    if(m.tot&&m.peak!=='I')tips.push('Add one interactive task, such as a breakout or think-pair-share, to reach the top of ICAP.');
+    if(m.tot&&!bl.includes('exit')&&!bl.includes('qa'))tips.push('Consider closing with an exit ticket or muddiest point to check understanding.');
+    $('#res').innerHTML=`<div class="row"><h3 style="margin:0">Design score</h3><span class="big" style="margin-left:auto;font-size:40px">${m.score}<span class="muted" style="font-size:18px">/600</span></span></div>
+     <p class="small muted">150 each for: exactly 60 minutes · at least 60% student-active · no passive stretch over 10 minutes · reaching Interactive.</p>
+     ${tips.length?'<div class="why">'+tips.map(esc).join('<br>')+'</div>':'<div class="why"><b>Excellent design.</b> This class keeps students thinking all the way through.</div>'}
+     <div class="row" style="margin-top:16px"><button class="btn" id="sub" ${m.tot!==60?'disabled':''}>Submit to the class wall</button><span class="small muted" id="smsg">${plan&&plan.submitted?'Posted. You can edit and resubmit.':m.tot!==60?'Reach exactly 60 minutes to submit.':''}</span></div>`;
+    $('#sub').onclick=()=>{
+      if(!title.trim()){$('#pt').focus();$('#smsg').textContent='Please add a topic first.';return}
+      plan={blocks:bl.slice(),title:title.trim(),submitted:true};store('plan',plan);
+      const first=award('plan',m.score);toast(first?'+'+m.score+' points. Posted to the wall':'Updated on the wall');$('#smsg').textContent='Posted. You can edit and resubmit.';sync();
+    };
+  }
+  $('#undo').onclick=()=>{bl.pop();save();draw()};
+  $('#clr').onclick=()=>{bl=[];save();draw()};
+  draw();
+}
+
+/* --- polls --- */
+function barsHTML(items){const m=Math.max(1,...items.map(x=>x[1]));return '<div class="bars">'+items.map(x=>`<div class="bar"><span>${esc(x[0])}</span><span class="track"><i style="width:${x[1]/m*100}%"></i></span><span class="n">${x[2]!=null?x[2]:x[1]}</span></div>`).join('')+'</div>'}
+function viewPolls(){
+  const cf=polls.conf?polls.conf.slice():[3,3];
+  app.innerHTML=shell('Room Pulse','Three quick polls, 100 points each. You can change your answers. Results update live.',`
+   <div class="panel"><h3>Which challenge troubles you most in online teaching?</h3>
+     <div class="choice">${CHALLENGES.map(b=>`<button class="opt ${polls.challenge===b[0]?'right':''}" data-c="${b[0]}">${b[1]}</button>`).join('')}</div>
+     <div id="rc" style="margin-top:16px"></div></div>
+   <div class="panel"><h3>Which platform do you use most for live classes?</h3>
+     <div class="choice">${PLATFORMS.map(b=>`<button class="opt ${polls.platform===b[0]?'right':''}" data-p="${b[0]}">${b[1]}</button>`).join('')}</div>
+     <div id="rp" style="margin-top:16px"></div></div>
+   <div class="panel"><h3>How confident are you about managing participation online?</h3><p class="muted small">1 is not confident, 5 is very confident.</p>
+     ${['Before today’s session','After today’s session'].map((t,k)=>`<div style="margin:12px 0"><b>${t}</b><div class="seg" data-k="${k}">${[1,2,3,4,5].map(v=>`<button class="${cf[k]===v?'on':''}" data-v="${v}">${v}</button>`).join('')}</div></div>`).join('')}
+     <button class="btn" id="cfSave">Submit</button><div id="rf" style="margin-top:16px"></div></div>`);
+  function vote(key,val,act){polls[key]=val;store('polls',polls);const first=award(act,100);if(first)toast('+100 points');sync().then(refresh)}
+  app.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{app.querySelectorAll('[data-c]').forEach(x=>x.classList.remove('right'));b.classList.add('right');vote('challenge',b.dataset.c,'poll_challenge')});
+  app.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{app.querySelectorAll('[data-p]').forEach(x=>x.classList.remove('right'));b.classList.add('right');vote('platform',b.dataset.p,'poll_platform')});
+  app.querySelectorAll('.seg').forEach(s=>s.querySelectorAll('button').forEach(b=>b.onclick=()=>{cf[+s.dataset.k]=+b.dataset.v;s.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))}));
+  $('#cfSave').onclick=()=>vote('conf',cf.slice(),'poll_conf');
+  async function refresh(){
+    const r=await fetchRoom();
+    if(!r){['#rc','#rp','#rf'].forEach(s=>$(s)&&($(s).innerHTML='<p class="muted small">Room results appear when the live service is connected.</p>'));return}
+    if(!$('#rc'))return;
+    $('#rc').innerHTML='<div class="small muted" style="margin-bottom:8px">The room so far</div>'+barsHTML(CHALLENGES.map(b=>[b[1],r.polls.challenge[b[0]]]));
+    $('#rp').innerHTML='<div class="small muted" style="margin-bottom:8px">The room so far</div>'+barsHTML(PLATFORMS.map(b=>[b[1],r.polls.platform[b[0]]]));
+    $('#rf').innerHTML='<div class="small muted" style="margin-bottom:8px">Room average from '+r.polls.conf.n+' responses</div>'+barsHTML([['Before',r.polls.conf.before,r.polls.conf.before.toFixed(1)],['After',r.polls.conf.after,r.polls.conf.after.toFixed(1)]]);
+  }
+  refresh();clearInterval(roomTimer);roomTimer=setInterval(refresh,6000);
+}
+
+/* --- leaderboard --- */
+function schoolRows(players){
+  const m={};players.forEach(p=>{const s=(p.school||'Other').trim();const k=s.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()||'other';(m[k]=m[k]||{s,n:0,t:0});m[k].n++;m[k].t+=p.total});
+  return Object.values(m).map(x=>({...x,avg:Math.round(x.t/x.n)})).sort((a,b)=>b.avg-a.avg);
+}
+function medal(i){return i<3?`<span class="medal m${i+1}">${i+1}</span>`:`<span class="rank">${i+1}</span>`}
+function boardTables(r,limit){
+  const ps=r.players.slice(0,limit);const meIdx=myKey?r.players.findIndex(p=>p.k===myKey):-1;
+  let rows=ps.map((p,i)=>`<tr class="${p.k===myKey?'me':''}"><td>${medal(i)}</td><td>${esc(p.name)}</td><td class="hide-sm muted">${esc(p.school)}</td><td class="num">${fmtInt(p.total)}</td></tr>`).join('');
+  if(meIdx>=limit){const p=r.players[meIdx];rows+=`<tr class="me"><td>${medal(meIdx)}</td><td>${esc(p.name)}</td><td class="hide-sm muted">${esc(p.school)}</td><td class="num">${fmtInt(p.total)}</td></tr>`}
+  return {ind:`<table><thead><tr><th>#</th><th>Name</th><th class="hide-sm">Institution</th><th class="num">Points</th></tr></thead><tbody>${rows||'<tr><td colspan="4" class="muted">No players yet. Be the first.</td></tr>'}</tbody></table>`,
+   sch:`<table><thead><tr><th>#</th><th>Institution</th><th class="num">Players</th><th class="num">Avg points</th></tr></thead><tbody>${schoolRows(r.players).map((s,i)=>`<tr><td>${medal(i)}</td><td>${esc(s.s)}</td><td class="num">${s.n}</td><td class="num">${fmtInt(s.avg)}</td></tr>`).join('')||'<tr><td colspan="4" class="muted">No institutions yet.</td></tr>'}</tbody></table>`};
+}
+function viewBoard(){
+  app.innerHTML=shell('Leaderboard','Updates every few seconds. Institutions are ranked by average points per player.','<div id="bd"><div class="panel muted">Loading the room…</div></div>');
+  async function draw(){
+    const r=await fetchRoom();const el=$('#bd');if(!el)return;
+    if(!r){el.innerHTML=`<div class="panel"><h3>Offline mode</h3><p class="muted">The live room is not reachable, so your scores are saved on this device and will be sent when it reconnects.</p><div class="big">${fmtInt(total())}</div><p class="muted">your points</p></div>`;return}
+    const t=boardTables(r,50);
+    el.innerHTML=`<div class="panel"><h3>Individuals · ${r.players.length} playing</h3>${t.ind}</div><div class="panel"><h3>Institutions</h3>${t.sch}</div>`;
+  }
+  draw();clearInterval(roomTimer);roomTimer=setInterval(draw,4000);
+}
+
+/* --- presenter --- */
+function viewPresenter(){
+  const join=location.href.split('#')[0];
+  app.innerHTML=`<section class="wrap"><div class="pres">
+    <div class="panel"><h2>Live leaderboard</h2><div id="pInd" class="muted">Loading…</div></div>
+    <div style="display:grid;gap:18px;align-content:start">
+      <div class="panel" style="text-align:center"><h3>Join on your phone</h3><div class="qr" id="qr"></div><p class="mono small" style="margin:10px 0 0;word-break:break-all">${esc(join.replace(/^https?:\/\//,''))}</p></div>
+      <div class="panel"><h3>Institutions</h3><div id="pSch"></div></div>
+    </div>
+    <div class="panel" style="grid-column:1/-1"><h3>Chat waterfall: the hardest part of teaching online</h3><div id="pWords"></div></div>
+    <div class="panel"><h3>Biggest challenge</h3><div id="pCh"></div></div>
+    <div class="panel"><h3>Platforms</h3><div id="pPl"></div><h3 style="margin-top:18px">Confidence</h3><div id="pCf"></div></div>
+    <div class="panel" style="grid-column:1/-1"><h3>Class design wall</h3><div class="legend" style="margin-bottom:10px">${Object.entries(MODE).map(([k,v])=>`<span><i class="k-${k}"></i>${v}</span>`).join('')}</div><div id="pWall" style="display:grid;gap:14px"></div></div>
+    <details class="panel" style="grid-column:1/-1"><summary>Instructor controls (PIN needed)</summary>
+      <div class="row" style="margin-top:14px"><input id="pin" type="password" placeholder="Instructor PIN" style="max-width:220px" autocomplete="off">
+      <button class="btn ghost" id="exp">Download results CSV</button><button class="btn ghost" id="rst">Reset the room</button><span id="pmsg" class="small muted"></span></div>
+      <p class="small muted" style="margin-top:10px">Reset clears every score, word, poll and class plan on the server.</p>
+    </details></div></section>`;
+  const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';
+  s.onerror=()=>{$('#qr')&&($('#qr').innerHTML='<img src="qr.png" width="200" height="200" alt="QR code to join Engage Lab">')};s.onload=()=>{try{new QRCode($('#qr'),{text:join,width:200,height:200,colorDark:'#0e0e0e',colorLight:'#ffffff'})}catch(e){}};document.head.appendChild(s);
+  async function draw(){
+    const r=await fetchRoom();if(!$('#pInd'))return;
+    if(!r){$('#pInd').innerHTML='<p>The live room service is not reachable. See DEPLOY.md.</p>';return}
+    const t=boardTables(r,10);$('#pInd').innerHTML=t.ind;$('#pSch').innerHTML=t.sch;
+    $('#pWords').innerHTML=cloudHTML(r.words,1.4);
+    $('#pCh').innerHTML=barsHTML(CHALLENGES.map(b=>[b[1],r.polls.challenge[b[0]]]));
+    $('#pPl').innerHTML=barsHTML(PLATFORMS.map(b=>[b[1],r.polls.platform[b[0]]]));
+    $('#pCf').innerHTML=r.polls.conf.n?`<div class="vs"><div style="text-align:center"><div class="big">${r.polls.conf.before.toFixed(1)}</div><span class="muted small">before</span></div><div class="big" style="color:var(--muted)">→</div><div style="text-align:center"><div class="big" style="color:var(--teal)">${r.polls.conf.after.toFixed(1)}</div><span class="muted small">after</span></div></div><p class="small muted" style="text-align:center">${r.polls.conf.n} responses, out of 5</p>`:'<p class="muted small">No responses yet.</p>';
+    $('#pWall').innerHTML=r.plans.map(p=>{const m=planMetrics(p.blocks);return `<div><div class="row small" style="margin-bottom:6px"><b style="color:var(--parch)">${esc(p.title)}</b><span class="muted">${esc(p.name)} · ${esc(p.school)}</span><span class="mono" style="margin-left:auto;color:var(--gold2)">${Math.round(m.pct*100)}% active · peak ${m.peak?MODE[m.peak]:'–'}</span></div>${stripHTML(p.blocks)}</div>`}).join('')||'<p class="muted">Class designs will appear here.</p>';
+  }
+  draw();clearInterval(roomTimer);roomTimer=setInterval(draw,3000);
+  $('#exp').onclick=async()=>{
+    try{const d=await api('export',{pin:$('#pin').value});
+      const acts=Object.keys(ACT_MAX);const head=['name','institution','total',...acts,'waterfall_word','challenge','platform','confidence_before','confidence_after','plan_topic','plan_blocks','plan_active_pct'];
+      const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
+      const lines=[head.join(',')].concat(d.rows.map(x=>{const pm=x.plan?planMetrics(x.plan.blocks):null;return [x.name,x.school,x.total,...acts.map(a=>x.scores[a]??''),x.word,x.challenge,x.platform,x.conf[0]??'',x.conf[1]??'',x.plan?x.plan.title:'',x.plan?x.plan.blocks.map(b=>BLOCKS[b][0]).join(' | '):'',pm?Math.round(pm.pct*100):''].map(q).join(',')}));
+      const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/csv'}));a.download='engage-lab-results.csv';a.click();$('#pmsg').textContent='Downloaded.';
+    }catch(e){$('#pmsg').textContent=e.status===403?'Wrong PIN.':'Server not reachable.'}
+  };
+  $('#rst').onclick=async()=>{
+    if($('#rst').dataset.arm!=='1'){$('#rst').dataset.arm='1';$('#rst').textContent='Click again to confirm reset';return}
+    try{await api('reset',{pin:$('#pin').value});$('#pmsg').textContent='Room reset.';draw()}catch(e){$('#pmsg').textContent=e.status===403?'Wrong PIN.':'Server not reachable.'}
+    $('#rst').dataset.arm='';$('#rst').textContent='Reset the room';
+  };
+}
+
+/* ---------------- router ---------------- */
+const VIEWS={home:viewHome,waterfall:viewWaterfall,quiz:viewQuiz,lens:()=>viewClassify(LENS),icap:()=>viewClassify(ICAP),match:viewMatch,rescue:viewRescue,plan:viewPlan,polls:viewPolls,board:viewBoard};
+function route(){
+  clearInterval(roomTimer);
+  const h=(location.hash||'#home').slice(1);
+  if(h==='presenter'){viewPresenter();return}
+  if(!me){viewJoin();return}
+  (VIEWS[h]||viewHome)();window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',route);
+if(me){updateChip();hashKey(me.id).then(k=>myKey=k);sync()}
+route();
+}
+</script>
+</body>
+</html>

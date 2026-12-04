@@ -1,0 +1,24 @@
+# systemd unit for the Engage Lab live room API
+# Install:
+#   sudo cp engage-lab.service /etc/systemd/system/
+#   sudo nano /etc/systemd/system/engage-lab.service   # set RESET_PIN and the path to server.js
+#   sudo systemctl daemon-reload && sudo systemctl enable --now engage-lab
+[Unit]
+Description=Engage Lab live room API (Virtual Classrooms session)
+After=network.target
+
+[Service]
+# Change this path if your website folder lives somewhere else
+ExecStart=/usr/bin/env node /var/www/sanjayfuloria-website/virtual-classrooms/server/server.js
+Environment=PORT=8788
+Environment=HOST=127.0.0.1
+# Choose your own facilitator PIN. You type it on the presenter screen to export or reset.
+Environment=RESET_PIN=change-me
+# Data is saved in /var/lib/engage-lab/engage-lab.json, outside the website folder
+StateDirectory=engage-lab
+DynamicUser=yes
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target
