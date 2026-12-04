@@ -17,7 +17,7 @@ const DATA = process.env.DATA_FILE ||
 
 // Highest points each activity can award. The server caps every submission.
 const MAX = {
-  waterfall: 100, quiz: 780, icap: 720, lens: 540, match: 720, rescue: 700, plan: 600,
+  waterfall: 100, quiz: 780, icap: 720, lens: 540, match: 720, choices: 600, rescue: 700, plan: 600,
   poll_challenge: 100, poll_platform: 100, poll_conf: 100
 };
 const CHALLENGES = ['cameras', 'silence', 'network', 'integrity', 'overload', 'understanding'];

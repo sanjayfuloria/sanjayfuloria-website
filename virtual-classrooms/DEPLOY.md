@@ -56,7 +56,7 @@ The green dot in the app's top bar means a phone is connected to the live room. 
 |---|---|---|
 | Warm-up | Chat Waterfall | 4 |
 | After section 1 | Engagement Lens and ICAP Ladder | 7, 10 |
-| After section 2 | Match Masters | 8, 9, 13 |
+| After section 2 | Match Masters and Tool Choice | 6, 8, 9, 12 to 17, 22 |
 | After section 3 | Rescue the Class | 20, 21, 23 |
 | Hands-on block | Build a 60-Minute Class | 18, 27 |
 | Wrap-up | Lightning Quiz, Room Pulse, Leaderboard | All |
@@ -70,7 +70,8 @@ The green dot in the app's top bar means a phone is connected to the live room. 
 | Engagement Lens (9 cards) | 540 |
 | ICAP Ladder (12 cards) | 720 |
 | Match Masters (12 pairs) | 720 |
+| Tool Choice (15 cards) | 600 |
 | Rescue the Class (7 moments) | 700 |
 | Build a 60-Minute Class | 600 |
 | Room Pulse (3 polls) | 300 |
-| **Total** | **4,460** |
+| **Total** | **5,060** |

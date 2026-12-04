@@ -168,12 +168,14 @@ footer{border-top:1px solid var(--rule);padding:22px 0 34px;font-size:14px;color
 .cloud span{font-family:var(--fd);color:var(--parch);line-height:1.1}
 .cloud span:nth-child(3n+1){color:var(--gold2)}.cloud span:nth-child(3n+2){color:var(--teal)}
 .buckets{display:grid;gap:10px;margin-top:16px}
-.buckets.b3{grid-template-columns:repeat(3,minmax(0,1fr))}.buckets.b4{grid-template-columns:repeat(2,minmax(0,1fr))}
+.buckets.b2{grid-template-columns:repeat(2,minmax(0,1fr))}.buckets.b3{grid-template-columns:repeat(3,minmax(0,1fr))}.buckets.b4{grid-template-columns:repeat(2,minmax(0,1fr))}
 .buckets .btn{min-height:58px;font-size:16px;flex-direction:column;gap:0;line-height:1.2}
+.buckets .btn:disabled{opacity:1;cursor:default}.buckets .btn.pick{box-shadow:0 0 0 3px var(--parch)}
 .buckets .btn small{font-weight:600;font-size:12.5px;opacity:.85}
-.b-P{background:#6b7275;border-color:#6b7275;color:#fff}.b-A{background:#7fb7a4;border-color:#7fb7a4;color:#0e1a16}
-.b-C{background:var(--teal);border-color:var(--teal);color:#fff}.b-I{background:var(--gold);border-color:var(--gold);color:#1a1404}
-.b-B{background:#4f8fbf;border-color:#4f8fbf;color:#fff}.b-E{background:var(--coral);border-color:var(--coral);color:#fff}.b-G{background:#8f6fc4;border-color:#8f6fc4;color:#fff}
+.b-P,.b-P:hover{background:#6b7275;border-color:#6b7275;color:#fff}.b-A,.b-A:hover{background:#7fb7a4;border-color:#7fb7a4;color:#0e1a16}
+.b-C,.b-C:hover{background:var(--teal);border-color:var(--teal);color:#fff}.b-I,.b-I:hover{background:var(--gold);border-color:var(--gold);color:#1a1404}
+.b-B,.b-B:hover{background:#4f8fbf;border-color:#4f8fbf;color:#fff}.b-E,.b-E:hover{background:var(--coral);border-color:var(--coral);color:#fff}.b-G,.b-G:hover{background:#8f6fc4;border-color:#8f6fc4;color:#fff}
+.b-S,.b-S:hover,.b-Y,.b-Y:hover,.b-H,.b-H:hover{background:var(--teal);border-color:var(--teal);color:#fff}.b-L,.b-L:hover{background:#4f8fbf;border-color:#4f8fbf;color:#fff}.b-N,.b-N:hover,.b-X,.b-X:hover{background:var(--coral);border-color:var(--coral);color:#fff}
 .scen{background:var(--parch);color:#1d1a12;border-radius:18px;padding:22px;box-shadow:0 14px 30px rgba(0,0,0,.4)}
 .scen .tagline{font-size:13px;font-weight:700;color:#8a5a12;text-transform:uppercase;letter-spacing:.06em}
 .scen h3{color:#15120a;margin:6px 0 8px}.scen p{color:#3e382b;margin:0}
@@ -244,6 +246,27 @@ const ICAP={key:'icap',title:'ICAP Ladder',sub:'Which mode of engagement does ea
   ['Debating a case in a breakout room','I'],['Replying to a peer’s post with a counter-argument','I'],['Co-writing a group solution in a shared document','I']],
  end:'A poll is good. A task where students generate or co-create is better.'};
 
+const CHOICE=[
+ {deck:'Live or asynchronous?',slide:'Slide 12',buckets:[['S','Live','synchronous'],['L','Asynchronous','any time']],cards:[
+  ['Debating a contested case, with instant follow-up questions','S','Spontaneous discussion and immediacy are what live time does best.'],
+  ['Delivering a 40-minute block of new information','L','Move information delivery to asynchronous video or reading. Keep live time for what needs live time.'],
+  ['Building social presence in the first week of a course','S','Live sessions build social presence quickly. Faces and voices help students trust each other.'],
+  ['Giving quieter students time to think before they respond','L','Asynchronous work gives reflection time and is more inclusive for quieter students.'],
+  ['Teaching students on small data packs or a shared phone','L','Asynchronous work runs on low bandwidth and fits around a shared device.']]},
+ {deck:'Adopt or rethink?',slide:'Slides 14, 15, 22',buckets:[['Y','Adopt','fits'],['N','Rethink','fails a test']],cards:[
+  ['A free whiteboard app that needs a laptop and fast broadband','N','It fails the first two questions, pedagogy aside: access and bandwidth. Many students join on phones.'],
+  ['A polling tool that opens in the phone browser with no account','Y','Mobile first, no sign-up, a two-minute learning curve. It passes the access tests.'],
+  ['An app that makes students sign up with personal data stored on unknown servers','N','Privacy and data: ask where student data is stored and who owns it before you adopt.'],
+  ['Turning on live captions in your meeting platform','Y','Captions help students with hearing loss, noisy homes and second-language learners. A UDL quick win.'],
+  ['Adding a fifth new app this semester because it looks exciting','N','Fewer tools, used well. One platform plus one or two add-ons, used consistently.']]},
+ {deck:'Helps or hurts?',slide:'Slides 6, 17',buckets:[['H','Helps','engagement'],['X','Hurts','engagement']],cards:[
+  ['Opening the room five minutes early for informal chat','H','A cheap way to build social presence before the first minute.'],
+  ['Co-creating camera, chat and microphone norms in week one','H','Clear expectations lower the cost of speaking up.'],
+  ['Making cameras compulsory and marking students absent otherwise','X','It penalises students with weak bandwidth or shared rooms, and cameras do not prove thinking.'],
+  ['A two-hour lecture with constant self-view and no breaks','X','Video fatigue: constant self-view and close-up faces tire people. One-way delivery gives no reason to act.'],
+  ['Rotating roles each week: timekeeper, chat moderator, summariser','H','Roles give every student a reason to participate and a clear way to do it.']]}
+];
+
 const MATCH=[
  {title:'Moore’s three interactions',hint:'Slide 8.',pairs:[['Learner and content','Working through a simulation and problem set'],['Learner and instructor','Personal feedback on a draft'],['Learner and learner','Peer review inside a group project']]},
  {title:'Community of Inquiry',hint:'Slide 9.',pairs:[['Teaching presence','Clear structure, deadlines and facilitation'],['Social presence','Trust and a sense of being with real people'],['Cognitive presence','Building meaning through reflection and discussion']]},
@@ -297,6 +320,7 @@ const ICON={
  quiz:'<path d="M5 4h10a3 3 0 013 3v10l-3-2H5a2 2 0 01-2-2V6a2 2 0 012-2z" fill="#f2a33a"/><path d="M8.5 8a2 2 0 113 1.7c-.6.4-1 .8-1 1.5M10.5 13.2v.3" stroke="#15120a" stroke-width="1.6" fill="none" stroke-linecap="round"/>',
  lens:'<circle cx="7" cy="12" r="4" fill="#4f8fbf"/><circle cx="12" cy="8" r="4" fill="#e8664f" opacity=".9"/><circle cx="17" cy="12" r="4" fill="#8f6fc4" opacity=".9"/>',
  icap:'<rect x="2" y="16" width="4.5" height="5" rx="1" fill="#6b7275"/><rect x="7.2" y="12" width="4.5" height="9" rx="1" fill="#7fb7a4"/><rect x="12.4" y="8" width="4.5" height="13" rx="1" fill="#2fb39a"/><rect x="17.6" y="3" width="4.5" height="18" rx="1" fill="#f2a33a"/>',
+ choices:'<rect x="3" y="4" width="8" height="16" rx="2" fill="#2fb39a"/><rect x="13" y="4" width="8" height="16" rx="2" fill="#e8664f"/><path d="M5.5 12l1.6 1.6 2.6-3.2" stroke="#fff" stroke-width="1.6" fill="none"/><path d="M15.5 10l3 4m0-4l-3 4" stroke="#fff" stroke-width="1.6"/>',
  match:'<circle cx="6" cy="7" r="3" fill="#f2a33a"/><circle cx="6" cy="17" r="3" fill="#f7c26b"/><rect x="15" y="4" width="6" height="6" rx="1.5" fill="#f7c26b"/><rect x="15" y="14" width="6" height="6" rx="1.5" fill="#f2a33a"/><path d="M9 7l6 10M9 17l6-10" stroke="#2fb39a" stroke-width="1.6"/>',
  rescue:'<circle cx="12" cy="12" r="8.5" fill="none" stroke="#e8664f" stroke-width="3.2"/><circle cx="12" cy="12" r="4" fill="none" stroke="#f3eddc" stroke-width="2.2"/><path d="M6 6l3 3M18 6l-3 3M6 18l3-3M18 18l-3-3" stroke="#f3eddc" stroke-width="2.2"/>',
  plan:'<rect x="2" y="9" width="5" height="6" rx="1" fill="#6b7275"/><rect x="7.5" y="9" width="3" height="6" rx="1" fill="#7fb7a4"/><rect x="11" y="9" width="6" height="6" rx="1" fill="#f2a33a"/><rect x="17.5" y="9" width="4.5" height="6" rx="1" fill="#2fb39a"/><path d="M2 5h20M2 19h20" stroke="#a59d86" stroke-width="1.4"/>',
@@ -309,13 +333,14 @@ const ACTS=[
  {id:'lens',name:'Engagement Lens',desc:'Behavioural, emotional or cognitive? Sort nine real classroom signals.',max:540,slide:'Slides 7, 24'},
  {id:'icap',name:'ICAP Ladder',desc:'Passive, active, constructive or interactive? Place twelve activities on the ladder.',max:720,slide:'Slide 10'},
  {id:'match',name:'Match Masters',desc:'Moore’s interactions, the three presences and tools by purpose. Pair them all, then lock in.',max:720,slide:'Slides 8, 9, 13'},
+ {id:'choices',name:'Tool Choice',desc:'Live or asynchronous? Adopt or rethink? Helps or hurts? Fifteen quick design calls.',max:600,slide:'Slides 6, 12, 14, 15, 17, 22'},
  {id:'rescue',name:'Rescue the Class',desc:'Seven real moments: silence, black screens, an intruder, a dead forum. What do you do?',max:700,slide:'Slides 20, 21, 23'},
  {id:'plan',name:'Build a 60-Minute Class',desc:'Design a live class block by block. See student-active time and your ICAP peak, then post to the wall.',max:600,slide:'Slides 18, 27'},
  {id:'polls',name:'Room Pulse',desc:'Your biggest challenge, your platform and your confidence before and after today.',max:300,slide:'Slides 4, 15'},
  {id:'board',name:'Leaderboard',desc:'Who leads the room, and which institution is ahead.',max:0,slide:'Live'}
 ];
-const ACT_MAX={waterfall:100,quiz:780,lens:540,icap:720,match:720,rescue:700,plan:600,poll_challenge:100,poll_platform:100,poll_conf:100};
-const NEXT={waterfall:'quiz',quiz:'lens',lens:'icap',icap:'match',match:'rescue',rescue:'plan',plan:'polls',polls:'board'};
+const ACT_MAX={waterfall:100,quiz:780,lens:540,icap:720,match:720,choices:600,rescue:700,plan:600,poll_challenge:100,poll_platform:100,poll_conf:100};
+const NEXT={waterfall:'quiz',quiz:'lens',lens:'icap',icap:'match',match:'choices',choices:'rescue',rescue:'plan',plan:'polls',polls:'board'};
 
 /* ---------------- helpers ---------------- */
 const $=s=>document.querySelector(s);
@@ -489,7 +514,7 @@ function viewClassify(D){
      <div class="buckets b${D.buckets.length}">${D.buckets.map(b=>`<button class="btn b-${b[0]}" data-v="${b[0]}">${b[1]}<small>${b[2]}</small></button>`).join('')}</div><div id="fb"></div></div>`;
     box.querySelectorAll('.buckets .btn').forEach(b=>b.onclick=()=>{
       const ok=b.dataset.v===c[1];tally[c[1]][1]++;if(ok){pts+=60;right++;tally[c[1]][0]++}
-      box.querySelectorAll('.buckets .btn').forEach(x=>{x.disabled=true;if(x.dataset.v!==c[1])x.style.opacity=.35});
+      box.querySelectorAll('.buckets .btn').forEach(x=>{x.disabled=true;if(x.dataset.v!==c[1])x.style.opacity=.3;else x.classList.add('pick')});
       $('#fb').innerHTML=`<div class="why"><b>${ok?'Right call, +60.':'Not this time.'}</b> This one is <b>${esc(lab(c[1]))}</b>.</div>
        <button class="btn" style="margin-top:14px" id="nx">${i<deck.length-1?'Next card':'See my score'}</button>`;
       $('#nx').onclick=()=>{i++;i<deck.length?show():end()};$('#nx').focus();
@@ -539,6 +564,34 @@ function viewMatch(){
     const first=award('match',pts);
     box.innerHTML=`<div class="panel"><div class="big">${pts}</div><p>Choose the interaction first and the tool second.</p>${resultLine('match',pts,first)}${endButtons('match')}</div>`;
     $('#again').onclick=viewMatch;
+  }
+  show();
+}
+
+/* --- tool choice --- */
+function viewChoice(){
+  const deck=[];CHOICE.forEach(d=>shuffle(d.cards).forEach(c=>deck.push({d,t:c[0],a:c[1],why:c[2]})));
+  let i=0,pts=0,right=0;
+  app.innerHTML=shell('Tool Choice','Three quick rounds of design calls. 40 points for every right call.','<div id="tc"></div>');
+  const box=$('#tc');
+  function show(){
+    const c=deck[i];
+    box.innerHTML=`<div class="panel"><div class="row small muted"><span>${esc(c.d.deck)} · ${esc(c.d.slide)}</span><span style="margin-left:auto" class="mono">Card ${i+1} of ${deck.length} · ${pts} pts</span></div>
+     <div class="progress"><i style="width:${i/deck.length*100}%"></i></div>
+     <div class="sortcard">${esc(c.t)}</div>
+     <div class="buckets b2">${c.d.buckets.map(b=>`<button class="btn b-${b[0]}" data-v="${b[0]}">${b[1]}<small>${b[2]}</small></button>`).join('')}</div><div id="fb"></div></div>`;
+    box.querySelectorAll('.buckets .btn').forEach(b=>b.onclick=()=>{
+      const ok=b.dataset.v===c.a;if(ok){pts+=40;right++}
+      box.querySelectorAll('.buckets .btn').forEach(x=>{x.disabled=true;if(x.dataset.v!==c.a)x.style.opacity=.3;else x.classList.add('pick')});
+      $('#fb').innerHTML=`<div class="why"><b>${ok?'Right call, +40.':'Not this time.'}</b> ${esc(c.why)}</div>
+       <button class="btn" style="margin-top:14px" id="nx">${i<deck.length-1?'Next card':'See my score'}</button>`;
+      $('#nx').onclick=()=>{i++;i<deck.length?show():end()};$('#nx').focus();
+    });
+  }
+  function end(){
+    const first=award('choices',pts);
+    box.innerHTML=`<div class="panel"><div class="big">${pts}</div><p class="muted">${right} of ${deck.length} right</p><p>Pedagogy first, platform second. If a tool fails the access and bandwidth tests, stop there.</p>${resultLine('choices',pts,first)}${endButtons('choices')}</div>`;
+    $('#again').onclick=viewChoice;
   }
   show();
 }
@@ -728,7 +781,7 @@ function viewPresenter(){
 }
 
 /* ---------------- router ---------------- */
-const VIEWS={home:viewHome,waterfall:viewWaterfall,quiz:viewQuiz,lens:()=>viewClassify(LENS),icap:()=>viewClassify(ICAP),match:viewMatch,rescue:viewRescue,plan:viewPlan,polls:viewPolls,board:viewBoard};
+const VIEWS={home:viewHome,waterfall:viewWaterfall,quiz:viewQuiz,lens:()=>viewClassify(LENS),icap:()=>viewClassify(ICAP),match:viewMatch,choices:viewChoice,rescue:viewRescue,plan:viewPlan,polls:viewPolls,board:viewBoard};
 function route(){
   clearInterval(roomTimer);
   const h=(location.hash||'#home').slice(1);
