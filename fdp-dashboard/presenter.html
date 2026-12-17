@@ -99,6 +99,7 @@ function side() {
   el.replaceChildren(
     h('div', { class: 'stat' }, h('b', null, S.people), ' joined'),
     h('button', { class: 'it' + (cur === 'JOIN' ? ' sel' : ''), onclick: () => { cur = 'JOIN'; side(); render(); } }, h('span', { class: 'c', style: { background: '#fff', color: '#14213D' } }, 'QR'), 'Join screen'),
+    h('button', { class: 'it' + (cur === 'LB' ? ' sel' : ''), onclick: () => { cur = 'LB'; side(); render(); } }, h('span', { class: 'c', style: { background: '#E9A23B', color: '#14213D' } }, '★'), 'Points leaderboard', S.now === 'LB' ? h('span', { class: 'live' }, 'NOW') : null),
     ...C.sections.flatMap((s) => [h('div', { class: 'sec' }, s.n + '. ' + s.name), ...s.acts.map((code) => h('button', { class: 'it' + (cur === code ? ' sel' : ''), onclick: () => { cur = code; side(); render(); } },
       h('span', { class: 'c', style: { background: s.color } }, code), C.acts[code].title, S.now === code ? h('span', { class: 'live' }, 'NOW') : null))]),
     h('div', { class: 'sec' }, 'Group timer: ' + timeLeft),
@@ -179,6 +180,17 @@ function render() {
     const st = Object.entries(S.states || {}).sort((a, b) => b[1] - a[1]);
     m.replaceChildren(h('div', { class: 'join' }, h('img', { src: 'qr.png', alt: 'QR code to join' }), h('div', null, h('h1', { style: { fontSize: '2.2rem' } }, 'Join the live companion'), h('div', { class: 'url' }, url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')), h('p', { class: 'muted', style: { fontSize: '1.2rem' } }, 'Phone or laptop. No sign-up. Keep it open all session.'), h('div', { class: 'big' }, S.people), h('div', { class: 'muted' }, 'participants joined'))),
       st.length ? h('div', { class: 'card' }, h('h3', null, 'Where we are joining from'), h('div', { class: 'row' }, st.map(([k, v]) => h('span', { style: { background: '#EEF3F6', borderRadius: '999px', padding: '4px 12px' } }, k + ' ', h('b', null, v))))) : null);
+    return;
+  }
+  if (cur === 'LB') {
+    const b = S.board || { top: [], states: [], total: 0 };
+    const row = (x) => h('tr', null, h('td', { style: { fontSize: '1.4rem', width: '44px' } }, ['🥇', '🥈', '🥉'][x.rank - 1] || x.rank), h('td', { style: { fontSize: '1.15rem' } }, h('b', null, x.name), ' ', h('span', { class: 'muted small' }, x.state)), h('td', { style: { textAlign: 'right', fontSize: '1.2rem' } }, h('b', null, x.points)));
+    m.replaceChildren(h('div', { class: 'top' }, h('span', { class: 'code', style: { background: '#E9A23B', color: '#14213D' } }, '★'), h('h1', null, 'Points leaderboard'),
+      S.now === 'LB' ? h('button', { class: 'btn amber', onclick: () => admin({ action: 'now', value: '' }) }, 'Shown to participants ✓') : h('button', { class: 'btn', onclick: () => admin({ action: 'now', value: 'LB' }) }, 'Send participants here')),
+      h('div', { class: 'muted small', style: { marginBottom: '10px' } }, b.total + ' participants with points · every activity scores · refreshes every 3 seconds'),
+      h('div', { class: 'grid2' }, h('div', { class: 'card' }, h('h3', null, 'Top 10'), h('table', null, b.top.slice(0, 10).map(row))),
+        h('div', { class: 'card' }, h('h3', null, '11 to 25'), h('table', null, b.top.slice(10, 25).map(row)))),
+      b.states.length ? h('div', { class: 'card' }, h('h3', null, 'State standings (average points per participant)'), b.states.slice(0, 12).map((x) => h('div', { class: 'bar' }, h('div', { class: 'lab' }, h('span', null, x.state + '  ·  ' + x.n + ' joined'), h('b', null, x.avg + ' pts')), h('div', { class: 'trk' }, h('div', { class: 'fill', style: { width: (x.avg / Math.max(1, b.states[0].avg)) * 100 + '%', background: '#E9A23B' } }))))) : null);
     return;
   }
   const a = C.acts[cur];

@@ -56,7 +56,7 @@ the virtual-classrooms blocks:
 
 ```bash
 cat fdp-dashboard/server/nginx-snippet.conf
-nano /etc/nginx/sites-available/sanjayfuloria.tech
+nano /etc/nginx/sites-enabled/sanjayfuloria.tech   # the file nginx actually reads on this VPS
 nginx -t && systemctl reload nginx
 curl -s https://www.sanjayfuloria.tech/fdp-dashboard/api/state; echo
 ```
@@ -73,7 +73,22 @@ The green dot and "N joined" in the app's top bar mean a phone is connected.
    with a Go button.
 3. At the group activity, press "Start 15 min". Every phone shows the countdown.
    Open 5A afterwards to show the gallery and pick 2-3 groups.
-4. Before the real session, press "Reset all data" (type RESET) to clear tests.
+4. Points leaderboard: pick "Points leaderboard" (the star) on the presenter
+   screen at any time, and press "Send participants here" to open it on every
+   phone. Each phone also shows its own points and rank in the top bar and the
+   Points tab. Points are worked out on the server from the answers it holds.
+5. Before the real session, press "Reset all data" (type RESET) to clear tests.
+
+## Updating to a newer version
+
+```bash
+cd /var/www/sanjayfuloria.tech
+git fetch origin
+git checkout origin/main -- fdp-dashboard
+systemctl restart fdp-dashboard
+```
+
+Responses already collected are kept (they live in /var/lib/fdp-dashboard).
 
 ## Useful commands
 

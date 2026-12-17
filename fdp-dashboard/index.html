@@ -133,6 +133,12 @@ table.dense th{background:#f0f3f6}
 .seccard ul{margin:6px 0 0;padding-left:0;list-style:none;font-size:.86rem}
 .seccard li{margin:3px 0}.seccard li b{display:inline-block;min-width:28px;color:var(--c)}
 .join{max-width:520px;margin:30px auto}
+.pts{background:#E9A23B;color:#14213D;border:0;border-radius:999px;padding:4px 10px;font-weight:800;font-size:.8rem;white-space:nowrap}
+.pts:empty{display:none}
+.medal{font-size:1.1rem}
+.mecard{display:flex;gap:16px;align-items:center;justify-content:space-around;text-align:center}
+.mecard .score{font-size:2.6rem}
+.board tr.me td{background:#fff6e0;font-weight:700}
 .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:.6em 1.2em;border-radius:999px;font-weight:600;opacity:0;transition:.3s;z-index:40;pointer-events:none}
 .toast.show{opacity:1}
 .hidden{display:none!important}
@@ -142,6 +148,7 @@ table.dense th{background:#f0f3f6}
 <body>
 <header class="top"><div class="wrap">
   <div class="brand" onclick="go('home')">Data-Informed Decision-Making<small>LIVE COMPANION · UGC MMTTC GURU DAKSHTA FIP</small></div>
+  <button class="pts" id="pts" onclick="go('board')" aria-label="My points and rank"></button>
   <div class="live"><span class="dot" id="dot"></span><span id="livetxt">Connecting…</span></div>
 </div></header>
 <div class="nowbar" id="nowbar"><div class="wrap"><span id="nowtxt"></span><button id="nowgo">Go</button></div></div>
@@ -202,7 +209,7 @@ let inflight = false;
 async function refresh() {
   if (inflight) return; inflight = true;
   try {
-    const r = await fetch(BASE + 'api/state', { cache: 'no-store' });
+    const r = await fetch(BASE + 'api/state?cid=' + encodeURIComponent(CID), { cache: 'no-store' });
     if (!r.ok) throw new Error(r.status);
     S = await r.json(); clockSkew = S.serverTime - Date.now();
     setOnline(true); onState();
@@ -211,11 +218,20 @@ async function refresh() {
 }
 function loop() { if (!document.hidden) refresh(); setTimeout(loop, 4000 + Math.random() * 1500); }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
+let lastPts = null;
 function onState() {
+  const me2 = S && S.me;
+  $('#pts').textContent = me2 ? '★ ' + me2.points + ' · #' + me2.rank : '';
+  if (me2 && lastPts !== null && me2.points > lastPts) setTimeout(() => toast('+' + (me2.points - lastPts) + ' points'), 900);
+  if (me2) lastPts = me2.points;
   listeners.forEach((f) => { try { f(); } catch (e) { console.error(e); } });
   // "now" banner
   const nb = $('#nowbar');
-  if (S && S.now && C.acts[S.now]) {
+  if (S && S.now === 'LB') {
+    $('#nowtxt').textContent = 'Now in the session: the points leaderboard';
+    nb.classList.toggle('show', curView !== 'board');
+    $('#nowgo').onclick = () => { go('board'); nb.classList.remove('show'); };
+  } else if (S && S.now && C.acts[S.now]) {
     const seen = ls.get('seenNow', '');
     $('#nowtxt').textContent = 'Now in the session: ' + S.now + ' · ' + C.acts[S.now].title;
     nb.classList.toggle('show', !(curView === 's' + S.now[0] && seen === S.now));
@@ -711,12 +727,29 @@ function viewHome() {
     h('div', { class: 'hero' }, h('div', { class: 'wrap' }, h('h1', null, 'Welcome' + (me ? ', ' + me.name : '') + '!'), h('p', null, 'Keep this page open during the session. When a slide shows a code like ', h('b', null, '2B'), ', tap that section below. The yellow bar at the top also tells you where we are.'),
       h('p', { class: 'small' }, 'Prof. (Dr.) Sanjay Fuloria · IBS Hyderabad & CDOE, IFHE Hyderabad'))),
     h('div', { class: 'wrap' }, h('div', { class: 'secgrid' }, C.sections.map((s) => h('a', { class: 'seccard', href: '#s' + s.n, style: { '--c': s.color } }, h('div', { class: 'n' }, 'Section ' + s.n + ' · slides ' + s.slides), h('h3', null, s.name), h('ul', null, s.acts.map((c) => h('li', null, h('b', null, c), C.acts[c].title)))))),
+      h('a', { class: 'seccard', href: '#board', style: { '--c': '#E9A23B', display: 'block', marginBottom: '10px' } }, h('div', { class: 'n' }, 'Points'), h('h3', null, 'Live leaderboard'), h('div', { class: 'small muted' }, 'Every activity earns points. See your rank, the top 10 and the state standings.')),
       h('a', { class: 'seccard', href: '#notes', style: { '--c': '#14213D', display: 'block', marginBottom: '20px' } }, h('div', { class: 'n' }, 'After the session'), h('h3', null, 'My notes'), h('div', { class: 'small muted' }, 'Everything you created today, on one printable page.'))));
 }
 function viewSection(n) {
   const s = C.sections.find((x) => x.n === n);
   return h('div', { class: 'wrap', style: { '--c': s.color } }, h('div', { class: 'secthead' }, h('div', { class: 'num' }, 'Section ' + n + ' · slides ' + s.slides), h('h2', null, s.name)), s.acts.map(actCard),
     h('div', { class: 'row', style: { justifyContent: 'space-between', margin: '10px 0 20px' } }, n > 1 ? h('a', { class: 'btn ghost', href: '#s' + (n - 1) }, '← Section ' + (n - 1)) : h('span'), n < 6 ? h('a', { class: 'btn', href: '#s' + (n + 1), style: { '--c': s.color } }, 'Section ' + (n + 1) + ' →') : h('a', { class: 'btn', href: '#notes', style: { '--c': '#14213D' } }, 'My notes →')));
+}
+function viewBoard() {
+  const rules = [['Join the session', 10], ['Each poll and the rating (1A, 2B, 3C, 6C)', 10], ['Each case in 1B and 4B (+10 more if it matches the suggested answer)', 10], ['Each right answer in 2C', 10], ['Each right answer in 3B', 15], ['Each five-second test round you get right (5 for trying)', 25],
+    ['Your SMART KPI (2A) or story (4A) on the wall', 30], ['Your 30-day pledge (6A)', 20], ['A vanity metric (2D)', 15], ['Your one word (6C)', 10], ['Posting your group dashboard (5A)', 50], ['Each right quiz answer (6B)', 20]];
+  return h('div', { class: 'wrap', style: { '--c': '#E9A23B' } }, h('div', { class: 'secthead' }, h('div', { class: 'num' }, 'Points'), h('h2', null, 'Live leaderboard')),
+    resBox(() => {
+      if (!online || !S) return h('div', { class: 'card' }, liveNote());
+      const b = S.board || { top: [], states: [], total: 0 }; const my = S.me;
+      return [
+        h('div', { class: 'card mecard' }, h('div', null, h('div', { class: 'score' }, my ? my.points : 0), h('div', { class: 'small muted' }, 'my points')), h('div', null, h('div', { class: 'score' }, my ? '#' + my.rank : '–'), h('div', { class: 'small muted' }, 'my rank of ' + b.total))),
+        h('div', { class: 'card' }, h('h3', null, 'Top 10'), b.top.length ? h('table', { class: 'board' }, b.top.map((x) => h('tr', { class: my && my.rank === x.rank ? 'me' : '' }, h('td', { class: 'medal' }, ['🥇', '🥈', '🥉'][x.rank - 1] || x.rank), h('td', null, x.name, h('div', { class: 'small muted' }, x.state)), h('td', { style: { textAlign: 'right' } }, h('b', null, x.points))))) : h('p', { class: 'muted' }, 'No points yet.')),
+        b.states.length ? h('div', { class: 'card' }, h('h3', null, 'State standings'), h('p', { class: 'small muted' }, 'Average points per participant from each state'), h('table', { class: 'board' }, b.states.map((x, i) => h('tr', { class: me && me.state === x.state ? 'me' : '' }, h('td', null, i + 1), h('td', null, x.state), h('td', { class: 'muted small' }, x.n + ' joined'), h('td', { style: { textAlign: 'right' } }, h('b', null, x.avg)))))) : null,
+      ];
+    }),
+    h('div', { class: 'card' }, h('h3', null, 'How to earn points'), h('table', { class: 'board' }, rules.map(([t, p]) => h('tr', null, h('td', null, t), h('td', { style: { textAlign: 'right', whiteSpace: 'nowrap' } }, h('b', null, p))))),
+      h('p', { class: 'small muted' }, 'Points are counted on the server and update every few seconds. Posts hidden by the presenter do not count.')));
 }
 function viewNotes() {
   const L = (t, v) => v ? h('div', { class: 'card' }, h('h3', null, t), typeof v === 'string' ? h('p', null, v) : v) : null;
@@ -751,7 +784,7 @@ function viewJoin() {
     } }, 'Join')));
 }
 function drawTabs() {
-  const items = [{ k: 'home', b: '⌂', t: 'Home' }].concat(C.sections.map((s) => ({ k: 's' + s.n, b: s.n, t: s.name.split(' ')[0], c: s.color })), [{ k: 'notes', b: '✎', t: 'Notes' }]);
+  const items = [{ k: 'home', b: '⌂', t: 'Home' }].concat(C.sections.map((s) => ({ k: 's' + s.n, b: s.n, t: s.name.split(' ')[0], c: s.color })), [{ k: 'board', b: '★', t: 'Points', c: '#E9A23B' }, { k: 'notes', b: '✎', t: 'Notes' }]);
   $('#tabs').replaceChildren(...items.map((x) => h('a', { href: '#' + x.k, class: curView === x.k ? 'on' : '', style: { '--c': x.c || '#14213D' } }, h('b', null, x.b), x.t)));
 }
 function go(view, act) { if (location.hash !== '#' + (act ? view + '/' + act : view)) location.hash = act ? view + '/' + act : view; else route(); }
@@ -766,6 +799,7 @@ function route() {
   if (view === 'join') m.replaceChildren(viewJoin());
   else if (/^s[1-6]$/.test(view)) m.replaceChildren(viewSection(+view[1]));
   else if (view === 'notes') m.replaceChildren(viewNotes());
+  else if (view === 'board') m.replaceChildren(viewBoard());
   else { curView = 'home'; m.replaceChildren(viewHome()); }
   drawTabs(); onState();
   if (act) { const el = document.getElementById('act-' + act); if (el) { setTimeout(() => { el.scrollIntoView({ block: 'start' }); el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 2000); }, 60); } }
