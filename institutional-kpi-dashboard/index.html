@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Institutional KPI dashboard</title>
+<meta name="claude:search" content="An interactive institutional KPI dashboard for a college or university, built on sample data. Filter by year, department and mode to see enrolment, retention, pass rate, placement and student feedback against targets, with trend lines, department comparisons, a what-if simulator and stakeholder views for leadership, faculty, students and parents, and accreditation bodies. White, black and vermilion layout. Similar to a higher-education analytics or institutional research dashboard.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@700;800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#120d0b);--ink:light-dark(#111,#f4eee9);--mute:light-dark(#5a5450,#b9aea6);--acc:light-dark(#ff4a1c,#ff6a43);--line:light-dark(#e6e1dd,#3a2e29);--card:light-dark(#faf7f5,#1c1512);--good:light-dark(#0f7a3d,#3fbf74);--warn:light-dark(#b26b00,#f0a830);--bad:light-dark(#d1300a,#ff6a43)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Sofia Sans Condensed","Arial Narrow",sans-serif;font-weight:800;line-height:1.05;margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+header{background:var(--acc);color:#fff}
+header .wrap{padding-block:28px 22px}
+header h1{font-size:clamp(32px,4.8vw,52px);max-width:22ch}
+header p{margin:10px 0 0;max-width:70ch;font-size:17px}
+.bar{background:#111;color:#f4eee9}
+.bar .wrap{display:flex;flex-wrap:wrap;gap:12px 18px;padding-block:14px;align-items:end}
+label{display:grid;gap:4px;font-size:13px;font-weight:600}
+select,input,textarea{font:16px "Instrument Sans",sans-serif;padding:9px 10px;min-height:44px;border:1px solid #3a3330;background:#1d1917;color:#fff;border-radius:0}
+.panel select,.panel input,.panel textarea{background:var(--bg);color:var(--ink);border-color:var(--line)}
+button{font:600 15px "Instrument Sans",sans-serif;min-height:44px;padding:9px 16px;border:0;border-radius:0;cursor:pointer;background:var(--ink);color:var(--bg)}
+button.acc{background:var(--acc);color:#fff}
+:focus-visible{outline:3px solid #ffb59f;outline-offset:2px}
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2px solid var(--ink)}
+nav.tabs .wrap{display:flex;gap:2px;overflow-x:auto}
+nav.tabs button{flex:none;background:transparent;color:var(--ink);border-bottom:4px solid transparent}
+nav.tabs button[aria-selected=true]{border-bottom-color:var(--acc);color:var(--acc)}
+main.wrap{padding-block:24px 50px}
+.panel[hidden]{display:none}
+.sample{font-size:13px;color:var(--mute);margin:0 0 14px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:0;border-top:2px solid var(--ink)}
+.kpi{padding:14px 14px 16px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);cursor:pointer;background:transparent;color:var(--ink);text-align:left;font-weight:400;display:block;min-height:0}
+.kpi[aria-pressed=true]{background:var(--card);box-shadow:inset 0 -4px 0 var(--acc)}
+.kpi .l{font-size:14px;color:var(--mute)}
+.kpi .v{font:800 40px/1.05 "Sofia Sans Condensed",sans-serif;margin:4px 0}
+.kpi .d{font-size:13px}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:1px 7px;color:#fff;margin-left:6px}
+.g{background:var(--good)}.a{background:var(--warn)}.r{background:var(--bad)}
+.up{color:var(--good)}.down{color:var(--bad)}
+.grid2{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;margin-top:28px}
+.grid2 h2{font-size:28px;margin-bottom:4px}
+.sub{font-size:14px;color:var(--mute);margin:0 0 10px}
+svg{display:block;width:100%;height:280px}
+svg text{fill:var(--mute);font:12px "Instrument Sans",sans-serif}
+.rows{display:grid;gap:8px}
+.rowb{display:grid;grid-template-columns:160px minmax(0,1fr) 56px;gap:10px;align-items:center;font-size:14px}
+.track{height:22px;background:var(--card);position:relative}
+.fill{height:100%}
+.tgt{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink)}
+.insight{margin-top:28px;padding:18px 20px;background:var(--ink);color:var(--bg)}
+.insight h3{font-size:24px;margin-bottom:8px;color:var(--acc)}
+.insight ul{margin:0;padding-left:20px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{border-bottom:1px solid var(--line);padding:9px 8px;text-align:left}
+th{font-size:13px;color:var(--mute)}
+.scroll{overflow-x:auto}
+.who{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 18px}
+.who button{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.who button[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
+.card{border-top:2px solid var(--ink);padding-top:14px}
+.msg{white-space:pre-wrap;background:var(--card);padding:16px;border-left:4px solid var(--acc);font-size:15px;min-height:80px}
+.sl{display:grid;grid-template-columns:minmax(0,1fr) 70px;gap:10px;align-items:center;margin:10px 0}
+input[type=range]{padding:0;min-height:44px;accent-color:var(--acc);background:transparent;border:0}
+.big{font:800 46px/1 "Sofia Sans Condensed",sans-serif}
+.funnel{display:grid;gap:6px;margin-top:10px}
+.funnel div{background:var(--acc);color:#fff;padding:6px 10px;font-size:14px;white-space:nowrap;overflow:hidden}
+.crumbs{font-size:15px;margin:0 0 16px}.crumbs button{background:transparent;color:var(--acc);padding:4px 6px;min-height:36px;text-decoration:underline}
+.rk-h{color:var(--bad);font-weight:700}.rk-m{color:var(--warn);font-weight:700}
+tr.done td{opacity:.5}
+details{margin-top:30px;border-top:1px solid var(--line);padding-top:12px}
+summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+textarea{width:100%;min-height:120px;font:14px ui-monospace,monospace}
+footer{border-top:2px solid var(--ink);padding:16px 0;font-size:13px;color:var(--mute)}
+@media(max-width:860px){.grid2{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.rowb{grid-template-columns:90px minmax(0,1fr) 48px}.kpi .v{font-size:32px}table{font-size:13px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1 id="headline">Placements lag target while retention climbs</h1>
+  <p>An institutional KPI dashboard for a sample college: pick a measure, filter it, compare programmes, drill down to courses, spot students at risk, test a decision, and turn the numbers into a message for each stakeholder.</p>
+</div></header>
+
+<div class="bar"><div class="wrap">
+  <label>Academic year<select id="fy"></select></label>
+  <label>Programme<select id="fd"></select></label>
+  <label>Mode<select id="fm"><option value="all">All modes</option><option>Regular</option><option>Online / ODL</option></select></label>
+  <label>Student category<select id="fc"><option value="all">All categories</option><option>General</option><option>OBC</option><option>SC/ST</option><option>EWS</option></select></label>
+</div></div>
+
+<nav class="tabs"><div class="wrap" id="tabs"></div></nav>
+
+<main class="wrap">
+<p class="sample">All figures are made-up sample data for a fictional college of about 10,000 students, for teaching purposes.</p>
+
+<section class="panel" id="p-overview">
+  <div class="kpis" id="kpis"></div>
+  <div class="grid2">
+    <div><h2 id="trendT"></h2><p class="sub" id="trendS"></p><svg id="trend" role="img" aria-label="Five-year trend"></svg></div>
+    <div><h2 id="deptT"></h2><p class="sub">Black tick marks the target. Click a programme to filter.</p><div class="rows" id="dept"></div></div>
+  </div>
+  <div class="insight"><h3>What the data is telling us</h3><ul id="insights"></ul></div>
+</section>
+
+<section class="panel" id="p-drill" hidden>
+  <p class="crumbs" id="crumbs"></p>
+  <div class="grid2" style="margin-top:0">
+    <div><h2 id="drT"></h2><p class="sub" id="drS"></p><div class="rows" id="drRows"></div></div>
+    <div class="card" id="drSide"></div>
+  </div>
+</section>
+
+<section class="panel" id="p-risk" hidden>
+  <h2 style="font-size:32px" id="rkT">Early-warning list</h2>
+  <p class="sub">Students are flagged when they cross any of the thresholds below. Set them, then follow up and mark each student as contacted. Students appear by ID only, to protect privacy.</p>
+  <div class="who" style="align-items:end">
+    <label>Attendance below (%)<input id="rk-att" type="number" min="0" max="100" value="75" style="width:120px"></label>
+    <label>Internal marks below (%)<input id="rk-im" type="number" min="0" max="100" value="40" style="width:120px"></label>
+    <label>LMS logins in 14 days below<input id="rk-lms" type="number" min="0" max="20" value="3" style="width:120px"></label>
+  </div>
+  <div class="kpis" id="rkSum" style="margin-bottom:18px"></div>
+  <div class="scroll"><table class="stack"><thead><tr><th>Student ID</th><th>Programme</th><th>Mode</th><th>Attendance</th><th>Internal marks</th><th>LMS logins</th><th>Risk</th><th>Why flagged</th><th>Follow-up</th></tr></thead><tbody id="rkBody"></tbody></table></div>
+</section>
+
+<section class="panel" id="p-funnel" hidden>
+  <div class="grid2" style="margin-top:0">
+    <div><h2>Student journey funnel</h2><p class="sub">From enquiry to employment, for the selected year, department and mode.</p><div class="funnel" id="funnel"></div></div>
+    <div><h2>Where we lose students</h2><p class="sub">Drop between each stage. The biggest leak is where action pays most.</p><div class="rows" id="leaks"></div></div>
+  </div>
+</section>
+
+<section class="panel" id="p-whatif" hidden>
+  <h2 style="font-size:32px">What if we act?</h2>
+  <p class="sub">Move the levers to see the projected effect on next year's KPIs. Effects use simple illustrative assumptions, stated beside each lever.</p>
+  <div class="grid2" style="margin-top:8px">
+    <div id="levers"></div>
+    <div class="card"><p class="sub">Projected next year, all departments</p><div id="proj"></div></div>
+  </div>
+</section>
+
+<section class="panel" id="p-stake" hidden>
+  <h2 style="font-size:32px">Same data, different conversations</h2>
+  <p class="sub">Each stakeholder needs a few measures, framed for what they care about. Pick an audience.</p>
+  <div class="who" id="who"></div>
+  <div class="grid2" style="margin-top:0">
+    <div class="card"><h3 style="font-size:22px;margin-bottom:6px" id="wcare"></h3><div class="rows" id="wkpi"></div></div>
+    <div class="card"><h3 style="font-size:22px;margin-bottom:6px">Draft message</h3><div class="msg" id="wmsg"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="acc" id="aiBtn" hidden>Rewrite with AI</button><button id="cpy">Copy message</button></div>
+      <p class="sub" id="aiS" style="margin-top:8px"></p></div>
+  </div>
+</section>
+
+<section class="panel" id="p-targets" hidden>
+  <h2 style="font-size:32px">Targets and thresholds</h2>
+  <p class="sub">Set the target for each KPI. Green means at or above target, amber within the tolerance band, red below it. Every view updates.</p>
+  <div class="scroll"><table><thead><tr><th>KPI</th><th>Definition</th><th>Target</th><th>Amber band</th></tr></thead><tbody id="tt"></tbody></table></div>
+  <details><summary>Use your own data</summary>
+  <p class="sub">Paste CSV with columns: year,dept,mode,applications,admitted,enrolled,retention,pass,placement,feedback,sfr. Percentages as numbers (82 for 82%).</p>
+  <textarea id="csv"></textarea><button id="load" style="margin-top:8px">Load CSV</button> <span class="sub" id="csvS"></span></details>
+</section>
+</main>
+<footer><div class="wrap">Built for a faculty session on data-informed decision-making. Sample data only.</div></footer>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const YEARS=['2021-22','2022-23','2023-24','2024-25','2025-26'];
+const DEPTS=['BBA','B.Com','B.Tech','B.Sc','BA','MBA'];
+const MODES=['Regular','Online / ODL'];
+const CATS=[['General',0.40,0],['OBC',0.33,-1],['SC/ST',0.19,-3.5],['EWS',0.08,-2]];
+const KPI=[
+ {k:'enrolled',n:'Enrolment',u:'',def:'Students who joined in the year. Target is growth over last year, in %',t:5,band:8,higher:true,sum:true},
+ {k:'retention',n:'First-year retention',u:'%',def:'First-year students who continue to year 2',t:88,band:4,higher:true},
+ {k:'attendance',n:'Attendance 75%+ by week 6',u:'%',def:'Share of students with at least 75% attendance by week 6 of the semester',t:80,band:6,higher:true},
+ {k:'pass',n:'Pass rate',u:'%',def:'Students passing all semester exams at the first attempt',t:80,band:5,higher:true},
+ {k:'placement',n:'Placement',u:'%',def:'Eligible graduates placed or in higher study',t:75,band:7,higher:true},
+ {k:'feedback',n:'Student feedback',u:'/5',def:'Average course feedback score',t:4.0,band:0.3,higher:true,dec:1},
+ {k:'sfr',n:'Student–faculty ratio',u:':1',def:'Students per full-time faculty member',t:20,band:5,higher:false,dec:0}
+];
+// seeded sample data
+let s=7;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;
+const base={BBA:[260,86,80,76,74,3.8,18],'B.Com':[320,83,70,76,64,3.7,24],'B.Tech':[240,90,76,79,81,3.8,17],'B.Sc':[200,88,74,83,58,3.9,19],BA:[180,82,68,85,47,4.0,21],MBA:[150,93,78,81,72,3.9,16]};
+let rows=[];
+YEARS.forEach((y,yi)=>DEPTS.forEach(d=>MODES.forEach(m=>CATS.forEach(([c,sh,off])=>{
+ const b=base[d],on=m!=='Regular',sc=(on?0.55:1)*sh;
+ const enrolled=Math.round(b[0]*sc*(1+yi*(on?0.14:0.02))*(0.95+rnd()*0.1));
+ const applications=Math.round(enrolled*(on?2.1:3.4)*(0.9+rnd()*0.2)),admitted=Math.round(enrolled*(on?1.25:1.4));
+ rows.push({year:y,dept:d,mode:m,cat:c,applications,admitted,enrolled,
+  retention:b[1]-(on?9:0)+off+yi*0.9+rnd()*2-1,
+  attendance:b[2]-(on?10:0)+off+yi*0.7+rnd()*3-1.5,
+  pass:b[3]-(on?6:0)+off+yi*0.6+rnd()*3-1.5,
+  placement:b[4]-(on?8:0)+off+(yi===1?-6:yi*0.8)+rnd()*3-1.5,
+  feedback:Math.min(4.8,b[5]-(on?0.2:0)+yi*0.04+rnd()*0.2-0.1),
+  sfr:b[6]*(on?1.6:1)*(1+yi*0.02)});
+}))));
+// calibrate the latest year to the institution-level figures used in the slides
+{const last=rows.filter(r=>r.year===YEARS.at(-1)),T=last.reduce((a,r)=>a+r.enrolled,0);
+ for(const[k,v]of[['retention',86],['attendance',71],['feedback',3.8]]){const cur=last.reduce((a,r)=>a+r[k]*r.enrolled,0)/T;last.forEach(r=>r[k]+=v-cur);}}
+rows.forEach(r=>{for(const k of['retention','attendance','pass','placement'])r[k]=Math.min(99,Math.max(0,r[k]));});
+// semester-1 course pass rates (latest year, all modes); earlier years and modes derive from these
+const COURSES={BBA:[['Statistics',64],['Accounting',78],['Economics',83],['Marketing',90],['Comm. Skills',94]],
+ 'B.Com':[['Financial Accounting',72],['Business Law',81],['Economics',77],['Business Maths',61],['English',91]],
+ 'B.Tech':[['Engineering Maths I',58],['Physics',73],['Programming in C',69],['Engineering Graphics',84],['English',93]],
+ 'B.Sc':[['Calculus',62],['Physics I',75],['Chemistry I',79],['Computer Fundamentals',88],['Environmental Studies',95]],
+ BA:[['Indian History',86],['Political Theory',82],['Sociology',88],['English Literature',80],['Environmental Studies',94]],
+ MBA:[['Statistics for Managers',70],['Accounting for Managers',76],['Organisational Behaviour',89],['Marketing Management',87],['Business Communication',93]]};
+const coursePass=(dp,ci,y,m)=>{const b=COURSES[dp][ci][1],yi=YEARS.indexOf(y),back=YEARS.length-1-yi;return Math.min(99,b-back*1.1+(m==='Regular'?2:m==='all'?0:-5)+((ci*7+yi*3)%5-2)*(back?0.6:0));};
+// at-risk students (IDs only)
+const STU=[];{let n=0;for(const d of DEPTS)for(let i=0;i<10;i++){n++;const on=rnd()<0.35,att=Math.round(55+rnd()*42),im=Math.round(25+rnd()*65),lms=Math.round(rnd()*14),sub=Math.round(rnd()*5);
+ STU.push({id:`25${d.replace(/\W/g,'').slice(0,4).toUpperCase()}${String(100+n*7)}`,dept:d,mode:on?'Online / ODL':'Regular',cat:CATS[Math.floor(rnd()*4)][0],att,im,lms,sub,done:false});}}
+let F={year:YEARS.at(-1),dept:'all',mode:'all',cat:'all'},drill={dept:null,course:null},risk={att:75,im:40,lms:3},sel='placement',tab='overview',who='lead',lev={tutor:0,bridge:0,cell:0,faculty:0};
+$('fy').innerHTML=YEARS.map(y=>`<option>${y}</option>`).join('');$('fy').value=F.year;
+const deptOpts=()=>{const ds=[...new Set(rows.map(r=>r.dept))];$('fd').innerHTML='<option value="all">All programmes</option>'+ds.map(d=>`<option>${esc(d)}</option>`).join('');$('fd').value=ds.includes(F.dept)?F.dept:'all';};
+deptOpts();
+$('fy').onchange=e=>{F.year=e.target.value;draw()};$('fd').onchange=e=>{F.dept=e.target.value;draw()};$('fm').onchange=e=>{F.mode=e.target.value;draw()};$('fc').onchange=e=>{F.cat=e.target.value;draw()};
+
+const pick=(y,d=F.dept,m=F.mode,c=F.cat)=>rows.filter(r=>r.year===y&&(d==='all'||r.dept===d)&&(m==='all'||r.mode===m)&&(c==='all'||r.cat===c));
+function agg(rs,k){if(!rs.length)return NaN;const tot=rs.reduce((a,r)=>a+r.enrolled,0);
+ if(['enrolled','applications','admitted'].includes(k))return rs.reduce((a,r)=>a+r[k],0);
+ return rs.reduce((a,r)=>a+r[k]*r.enrolled,0)/tot;}
+const K=k=>KPI.find(x=>x.k===k);
+const fmt=(k,v)=>{if(isNaN(v))return '–';const d=K(k);if(d.sum)return Math.round(v).toLocaleString('en-IN');return (d.dec!=null?v.toFixed(d.dec):v.toFixed(1))+d.u;};
+const tgt=(k,y=F.year,dp=F.dept,m=F.mode)=>{const d=K(k);if(!d.sum)return d.t;const i=YEARS.indexOf(y);return i>0?agg(pick(YEARS[i-1],dp,m),k)*(1+d.t/100):NaN;};
+function rag(k,v,y,dp,m){const d=K(k),t=tgt(k,y,dp,m);if(isNaN(t))return 'g';const gap=d.higher?(v-t):(t-v);const bnd=d.sum?t*d.band/100:d.band;return gap>=0?'g':gap>=-bnd?'a':'r';}
+const RL={g:'On target',a:'Watch',r:'Below target'};
+
+function drawKpis(){
+ const yi=YEARS.indexOf(F.year),cur=pick(F.year),prev=yi>0?pick(YEARS[yi-1]):[];
+ $('kpis').innerHTML=KPI.map(d=>{const v=agg(cur,d.k),p=agg(prev,d.k),ch=v-p,good=d.higher?ch>=0:ch<=0,r=rag(d.k,v);
+  const chs=isNaN(ch)?'first year':`${ch>=0?'▲':'▼'} ${d.sum?Math.abs(Math.round(ch)).toLocaleString('en-IN'):Math.abs(ch).toFixed(d.dec===1?2:(d.dec??1))} vs last year`;
+  return `<button class="kpi" aria-pressed="${d.k===sel}" data-k="${d.k}"><div class="l">${d.n}<span class="pill ${r}">${RL[r]}</span></div><div class="v">${fmt(d.k,v)}</div><div class="d ${isNaN(ch)?'':good?'up':'down'}">${chs}</div></button>`}).join('');
+}
+$('kpis').onclick=e=>{const b=e.target.closest('.kpi');if(b){sel=b.dataset.k;draw();}};
+
+function drawTrend(){
+ const svg=$('trend'),W=svg.clientWidth||600,H=280,pl=48,pr=96,pt=16,pb=30,d=K(sel);
+ const series=[['All modes','all'],...MODES.map(m=>[m,m])].map(([n,m])=>({n,pts:YEARS.map(y=>agg(pick(y,F.dept,m),sel))}));
+ const show=F.mode==='all'?series:series.filter(x=>x.n===F.mode);
+ const tg=d.sum?NaN:tgt(sel);const all=show.flatMap(x=>x.pts).concat([tg]).filter(v=>!isNaN(v));let lo=Math.min(...all),hi=Math.max(...all);const pad=(hi-lo)*0.15||1;lo-=pad;hi+=pad;if(!d.sum&&d.u==='%'){hi=Math.min(100,hi)}
+ const X=i=>pl+i*(W-pl-pr)/(YEARS.length-1),Y=v=>pt+(hi-v)/(hi-lo)*(H-pt-pb);
+ const cols=['var(--acc)','var(--ink)','var(--mute)'];
+ let g='';for(let i=0;i<=4;i++){const v=lo+(hi-lo)*i/4;g+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${pl-6}" y="${Y(v)+4}" text-anchor="end">${d.sum?Math.round(v):v.toFixed(d.dec??0)}</text>`}
+ YEARS.forEach((y,i)=>g+=`<text x="${X(i)}" y="${H-8}" text-anchor="middle" ${y===F.year?'style="font-weight:700;fill:var(--ink)"':''}>${y}</text>`);
+ if(!isNaN(tg))g+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(tg)}" y2="${Y(tg)}" stroke="var(--ink)" stroke-dasharray="5 4"/><text x="${pl+4}" y="${Y(tg)-6}" style="fill:var(--ink)">Target ${fmt(sel,tg)}</text>`;
+ const used=[];
+ show.forEach((sr,si)=>{const c=F.mode==='all'?cols[si]:cols[0],pts=sr.pts.map((v,i)=>isNaN(v)?null:[X(i),Y(v)]).filter(Boolean);
+  g+=`<polyline fill="none" stroke="${c}" stroke-width="${si===0?3.5:2}" points="${pts.map(p=>p.join(',')).join(' ')}"/>`;
+  const l=pts.at(-1);if(l){let ly=l[1]+4;while(used.some(u=>Math.abs(u-ly)<15))ly+=15;used.push(ly);g+=`<text x="${l[0]+8}" y="${ly}" style="fill:${c};font-weight:600">${sr.n}</text>`;}
+  pts.forEach(p=>g+=`<circle cx="${p[0]}" cy="${p[1]}" r="3.5" fill="${c}"/>`);});
+ svg.innerHTML=g;
+ $('trendT').textContent=`${d.n}, five-year trend`;$('trendS').textContent=`${F.dept==='all'?'All programmes':F.dept} · ${F.mode==='all'?'regular and online compared':F.mode}`;
+}
+const ro=new ResizeObserver(()=>{if(tab==='overview')drawTrend()});ro.observe($('trend'));
+
+function drawDept(){
+ const d=K(sel),vals=[...new Set(rows.map(r=>r.dept))].map(dp=>[dp,agg(pick(F.year,dp,F.mode),sel)]).sort((a,b)=>d.higher?b[1]-a[1]:a[1]-b[1]);
+ const ts=Object.fromEntries(vals.map(([dp])=>[dp,tgt(sel,F.year,dp,F.mode)])),mx=Math.max(...vals.map(v=>v[1]),...Object.values(ts).filter(x=>!isNaN(x)))*1.08;
+ $('deptT').textContent=`${d.n} by programme, ${F.year}`;
+ $('dept').innerHTML=vals.map(([dp,v])=>{const t=ts[dp],r=rag(sel,v,F.year,dp,F.mode);
+  return `<div class="rowb" style="cursor:pointer;${F.dept!=='all'&&F.dept!==dp?'opacity:.45':''}" data-d="${esc(dp)}"><span>${esc(dp)}</span><div class="track"><div class="fill ${r}" style="width:${v/mx*100}%"></div>${isNaN(t)?'':`<div class="tgt" style="left:${t/mx*100}%"></div>`}</div><b>${fmt(sel,v)}</b></div>`}).join('');
+}
+$('dept').onclick=e=>{const r=e.target.closest('[data-d]');if(!r)return;F.dept=F.dept===r.dataset.d?'all':r.dataset.d;$('fd').value=F.dept;draw();};
+
+function insights(){
+ const out=[],cur=pick(F.year),yi=YEARS.indexOf(F.year);
+ const reds=KPI.filter(d=>rag(d.k,agg(cur,d.k))==='r');
+ if(reds.length)out.push(`Below target: ${reds.map(d=>`${d.n} (${fmt(d.k,agg(cur,d.k))} vs ${d.sum?d.t+'% growth':fmt(d.k,tgt(d.k))})`).join(', ')}.`);
+ else out.push('Every KPI is on or near target for this selection.');
+ const reg=agg(pick(F.year,F.dept,'Regular'),'retention'),onl=agg(pick(F.year,F.dept,'Online / ODL'),'retention');
+ if(!isNaN(reg)&&!isNaN(onl))out.push(`Online learners are retained at ${onl.toFixed(1)}%, ${(reg-onl).toFixed(1)} points below regular students. Early-warning and tutor support for online cohorts is the clearest lever.`);
+ const att=agg(cur,'attendance');if(!isNaN(att))out.push(`Only ${att.toFixed(0)}% of students had 75%+ attendance by week 6. Attendance is the earliest warning signal we have: see the At-risk students tab.`);
+ if(F.cat==='all'){const g=agg(pick(F.year,F.dept,F.mode,'General'),'retention'),sc=agg(pick(F.year,F.dept,F.mode,'SC/ST'),'retention');if(!isNaN(g)&&!isNaN(sc))out.push(`Retention of SC/ST students is ${(g-sc).toFixed(1)} points below General category students. Disaggregating data shows equity gaps an average hides.`);}
+ const ds=[...new Set(rows.map(r=>r.dept))].map(dp=>[dp,agg(pick(F.year,dp,F.mode),'placement')]).sort((a,b)=>a[1]-b[1]);
+ if(ds.length>1)out.push(`Placement ranges from ${ds[0][1].toFixed(0)}% in ${ds[0][0]} to ${ds.at(-1)[1].toFixed(0)}% in ${ds.at(-1)[0]}. Ask why before setting one target for all.`);
+ if(yi>0){const e0=agg(pick(YEARS[0],F.dept,'Online / ODL'),'enrolled'),e1=agg(pick(F.year,F.dept,'Online / ODL'),'enrolled');if(e0)out.push(`Online enrolment has grown ${Math.round((e1/e0-1)*100)}% since ${YEARS[0]}, so its student–faculty ratio needs watching.`);}
+ $('insights').innerHTML=out.map(x=>`<li>${esc(x)}</li>`).join('');
+ const p=agg(cur,'placement'),r=agg(cur,'retention');
+ $('headline').textContent=rag('placement',p)!=='g'&&r>agg(yi>0?pick(YEARS[yi-1]):cur,'retention')?'Placements lag target while retention climbs':reds.length?`${reds.length} KPI${reds.length>1?'s':''} below target in ${F.year}`:`All KPIs on track in ${F.year}`;
+}
+
+function bar(label,v,t,mx,attr,unit='%'){const r=v>=t?'g':v>=t-5?'a':'r';return `<div class="rowb" ${attr} style="cursor:pointer"><span>${esc(label)}</span><div class="track"><div class="fill ${r}" style="width:${v/mx*100}%"></div><div class="tgt" style="left:${t/mx*100}%"></div></div><b>${v.toFixed(0)}${unit}</b></div>`;}
+function drawDrill(){
+ const lvl=drill.course!=null?2:drill.dept?1:0,mode=F.mode,c=[`<button data-lv="0">Institution</button>`];
+ if(lvl>=1)c.push(`<button data-lv="1">${esc(drill.dept)}</button>`);if(lvl===2)c.push(`<b>${esc(COURSES[drill.dept][drill.course][0])}</b>`);
+ $('crumbs').innerHTML=c.join(' › ');
+ if(lvl===0){
+  const v=DEPTS.map(dp=>[dp,agg(pick(F.year,dp),'pass')]);
+  $('drT').textContent=`Pass rate by programme, ${F.year}`;$('drS').textContent='Click a programme to see its semester-1 courses. Black tick is the 80% target.';
+  $('drRows').innerHTML=v.map(([dp,x])=>bar(dp,x,80,100,`data-dp="${esc(dp)}"`)).join('');
+  const inst=agg(pick(F.year,'all'),'pass');
+  $('drSide').innerHTML=`<p class="sub">Institution, ${F.year}</p><div class="big">${inst.toFixed(1)}%</div><p>first-attempt pass rate across ${DEPTS.length} programmes. The averages hide wide differences: drill down to find where students struggle.</p>`;
+ } else if(lvl===1){
+  const cs=COURSES[drill.dept].map(([n],i)=>[n,coursePass(drill.dept,i,F.year,mode),i]);
+  $('drT').textContent=`${drill.dept} semester-1 courses, ${F.year}`;$('drS').textContent=`Pass rate by course${mode==='all'?'':', '+mode}. Click a course for its trend.`;
+  $('drRows').innerHTML=cs.map(([n,x,i])=>bar(n,x,80,100,`data-ci="${i}"`)).join('');
+  const lo=cs.reduce((a,b)=>b[1]<a[1]?b:a),hi=cs.reduce((a,b)=>b[1]>a[1]?b:a);
+  $('drSide').innerHTML=`<p class="sub">Biggest gap in ${esc(drill.dept)}</p><div class="big">${(hi[1]-lo[1]).toFixed(0)} points</div><p>between ${esc(hi[0])} (${hi[1].toFixed(0)}%) and ${esc(lo[0])} (${lo[1].toFixed(0)}%). Before acting, ask: is it the course, the assessment, the timetable or student preparation?</p>`;
+ } else {
+  const ci=drill.course,n=COURSES[drill.dept][ci][0],tr=YEARS.map(y=>[y,coursePass(drill.dept,ci,y,mode)]);
+  const reg=coursePass(drill.dept,ci,F.year,'Regular'),onl=coursePass(drill.dept,ci,F.year,'Online / ODL');
+  $('drT').textContent=`${n}: pass rate over five years`;$('drS').textContent=`${drill.dept}${mode==='all'?'':', '+mode}. Black tick is the 80% target.`;
+  $('drRows').innerHTML=tr.map(([y,x])=>bar(y,x,80,100,'')).join('');
+  const atr=STU.filter(s=>s.dept===drill.dept&&flags(s).length).length;
+  $('drSide').innerHTML=`<p class="sub">${esc(n)}, ${F.year}</p><div class="big">${reg.toFixed(0)}% vs ${onl.toFixed(0)}%</div><p>regular vs online learners. ${atr} ${esc(drill.dept)} students are on the early-warning list.</p><p class="sub">Possible actions: remedial tutorials, a bridge module, item analysis of the exam, peer mentoring.</p>`;
+ }
+}
+$('p-drill').onclick=e=>{const b=e.target.closest('[data-lv],[data-dp],[data-ci]');if(!b)return;
+ if(b.dataset.lv!=null){if(b.dataset.lv==='0')drill={dept:null,course:null};else drill.course=null;}
+ else if(b.dataset.dp!=null)drill={dept:b.dataset.dp,course:null};else drill.course=+b.dataset.ci;drawDrill();};
+function flags(s){const f=[];if(s.att<risk.att)f.push(`attendance ${s.att}%`);if(s.im<risk.im)f.push(`internal marks ${s.im}%`);if(s.lms<risk.lms)f.push(`${s.lms} LMS logins`);return f;}
+function drawRisk(){
+ const list=STU.filter(s=>(F.dept==='all'||s.dept===F.dept)&&(F.mode==='all'||s.mode===F.mode)&&(F.cat==='all'||s.cat===F.cat)).map(s=>({...s,f:flags(s)})).filter(s=>s.f.length).sort((a,b)=>b.f.length-a.f.length||a.att-b.att);
+ const hi=list.filter(s=>s.f.length>=2).length,done=list.filter(s=>STU.find(x=>x.id===s.id).done).length;
+ $('rkT').textContent=`Early-warning list: ${list.length} students flagged`;
+ $('rkSum').innerHTML=[['Flagged',list.length],['High risk (2+ flags)',hi],['Contacted',`${done} of ${list.length}`]].map(([l,v])=>`<div class="kpi" style="cursor:default"><div class="l">${l}</div><div class="v">${v}</div></div>`).join('');
+ $('rkBody').innerHTML=list.map(s=>`<tr class="${STU.find(x=>x.id===s.id).done?'done':''}"><td>${esc(s.id)}</td><td>${esc(s.dept)}</td><td>${esc(s.mode)}</td><td>${s.att}%</td><td>${s.im}%</td><td>${s.lms}</td><td class="${s.f.length>=2?'rk-h':'rk-m'}">${s.f.length>=2?'High':'Medium'}</td><td>${esc(s.f.join(', '))}</td><td><button data-id="${esc(s.id)}" style="min-height:36px;padding:6px 10px">${STU.find(x=>x.id===s.id).done?'Undo':'Mark contacted'}</button></td></tr>`).join('')||'<tr><td colspan="9">No students cross these thresholds.</td></tr>';
+}
+$('p-risk').oninput=e=>{const k=e.target.id?.slice(3);if(k in risk){const x=parseFloat(e.target.value);if(!isNaN(x)){risk[k]=x;drawRisk();}}};
+$('rkBody').onclick=e=>{const b=e.target.closest('[data-id]');if(!b)return;const s=STU.find(x=>x.id===b.dataset.id);s.done=!s.done;drawRisk();};
+function drawFunnel(){
+ const c=pick(F.year),a=agg(c,'applications'),ad=agg(c,'admitted'),en=agg(c,'enrolled'),ret=en*agg(c,'retention')/100,gr=ret*agg(c,'pass')/100,pl=gr*agg(c,'placement')/100;
+ const st=[['Applications',a],['Offers made',ad],['Enrolled',en],['Continued to year 2',ret],['Passed first time',gr],['Placed or higher study',pl]];
+ $('funnel').innerHTML=st.map(([n,v])=>`<div style="width:${Math.max(22,v/a*100)}%">${n}: ${Math.round(v).toLocaleString('en-IN')}</div>`).join('');
+ const lk=st.slice(1).map(([n,v],i)=>[`${st[i][0]} → ${n}`,1-v/st[i][1]]).slice(1);const mx=Math.max(...lk.map(x=>x[1]));
+ $('leaks').innerHTML=lk.map(([n,v])=>`<div class="rowb" style="grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) 52px"><span>${n}</span><div class="track"><div class="fill ${v===mx?'r':'a'}" style="width:${v/mx*100}%"></div></div><b>${Math.round(v*100)}%</b></div>`).join('');
+}
+
+const LEV=[
+ {k:'tutor',n:'Online tutors per 100 online learners',max:5,step:1,note:'Each adds about 1.5 points to online retention'},
+ {k:'bridge',n:'Bridge course hours for weak entrants',max:40,step:5,note:'Every 10 hours adds about 1 point to pass rate'},
+ {k:'cell',n:'Extra placement drives per year',max:20,step:2,note:'Each adds about 0.6 points to placement'},
+ {k:'faculty',n:'New full-time faculty hired',max:30,step:2,note:'Lowers student–faculty ratio; feedback up 0.01 each'}
+];
+$('levers').innerHTML=LEV.map(l=>`<label style="margin-bottom:14px">${l.n}<div class="sl"><input type="range" id="lv-${l.k}" min="0" max="${l.max}" step="${l.step}" value="0"><b id="lvv-${l.k}">0</b></div><span class="sub" style="font-weight:400">${l.note}</span></label>`).join('');
+$('levers').oninput=e=>{const k=e.target.id.slice(3);lev[k]=+e.target.value;$('lvv-'+k).textContent=lev[k];drawProj();};
+function drawProj(){
+ const c=rows.filter(r=>r.year===YEARS.at(-1)),onShare=agg(c.filter(r=>r.mode!=='Regular'),'enrolled')/agg(c,'enrolled');
+ const fac=agg(c,'enrolled')*4/agg(c,'sfr');
+ const now={retention:agg(c,'retention'),pass:agg(c,'pass'),placement:agg(c,'placement'),feedback:agg(c,'feedback'),sfr:agg(c,'sfr')};
+ const nx={retention:Math.min(98,now.retention+lev.tutor*1.5*onShare),pass:Math.min(98,now.pass+lev.bridge/10),placement:Math.min(98,now.placement+lev.cell*0.6),feedback:Math.min(5,now.feedback+lev.faculty*0.01),sfr:agg(c,'enrolled')*4/(fac+lev.faculty)};
+ const cost=lev.tutor*12+lev.bridge*0.4+lev.cell*1.5+lev.faculty*14;
+ $('proj').innerHTML=Object.keys(nx).map(k=>{const d=K(k),r=rag(k,nx[k]);return `<div class="rowb" style="grid-template-columns:minmax(0,1.2fr) 70px 90px"><span>${d.n}</span><span class="sub" style="margin:0">${fmt(k,now[k])}</span><b>${fmt(k,nx[k])}<span class="pill ${r}">${r==='g'?'✓':'!'}</span></b></div>`}).join('')+`<p style="margin-top:16px">Indicative annual cost</p><div class="big">₹${cost.toFixed(0)} lakh</div><p class="sub">Illustrative unit costs. The point for discussion: which lever moves a red KPI furthest per rupee?</p>`;
+}
+
+const WHO={
+ lead:{n:'Leadership and governing body',care:'They care about: sustainability, reputation, risk',k:['enrolled','placement','retention','sfr']},
+ fac:{n:'Faculty and HoDs',care:'They care about: teaching load, student outcomes in their courses',k:['pass','feedback','sfr','retention']},
+ stu:{n:'Students and parents',care:'They care about: getting a job, quality of teaching, support',k:['placement','pass','feedback']},
+ reg:{n:'Regulators and accreditors (NAAC, NIRF, UGC)',care:'They care about: evidence, consistency, trend over time',k:['retention','pass','placement','sfr','feedback']}
+};
+$('who').innerHTML=Object.entries(WHO).map(([k,w])=>`<button data-w="${k}" aria-pressed="${k===who}">${w.n}</button>`).join('');
+$('who').onclick=e=>{const b=e.target.closest('[data-w]');if(!b)return;who=b.dataset.w;[...$('who').children].forEach(x=>x.setAttribute('aria-pressed',x.dataset.w===who));drawStake();};
+function template(){
+ const c=pick(F.year),v=k=>fmt(k,agg(c,k)),w=WHO[who],scope=`${F.dept==='all'?'the college':F.dept}${F.mode==='all'?'':' ('+F.mode+')'}`;
+ if(who==='lead')return `Summary for the governing body, ${F.year}, ${scope}:\n\n• Enrolment ${v('enrolled')}, driven by online growth.\n• Placement at ${v('placement')} against a ${fmt('placement',tgt('placement'))} target: our main reputational risk.\n• Year-1 retention ${v('retention')}; online cohorts trail regular students.\n• Student–faculty ratio ${v('sfr')}.\n\nDecision sought: approve funding for online tutor support and additional placement drives.`;
+ if(who==='fac')return `Dear colleagues,\n\nFor ${F.year} in ${scope}, the first-time pass rate is ${v('pass')} and average student feedback is ${v('feedback')}. Our student–faculty ratio stands at ${v('sfr')}.\n\nPlease review your course-level results before the next BoS meeting and bring one change you would make to support students who are struggling. Course-wise data is in the Drill-down tab.`;
+ if(who==='stu')return `What our students achieved in ${F.year}:\n\n${v('placement')} of eligible graduates were placed or went on to higher study, ${v('pass')} passed all exams on the first attempt, and students rated their courses ${v('feedback')} on average.\n\nWe are adding more placement drives and tutor support for online learners next year.`;
+ return `Data for ${F.year}, ${scope}, with five-year trend available:\n\nYear-1 retention: ${v('retention')}\nFirst-time pass rate: ${v('pass')}\nPlacement and higher study: ${v('placement')}\nStudent–faculty ratio: ${v('sfr')}\nAverage student feedback: ${v('feedback')}\n\nDefinitions follow the institution's KPI dictionary; source records held by IQAC.`;
+}
+function drawStake(){
+ const w=WHO[who],c=pick(F.year);$('wcare').textContent=w.care;
+ $('wkpi').innerHTML=w.k.map(k=>{const v=agg(c,k),r=rag(k,v);return `<div class="rowb" style="grid-template-columns:minmax(0,1fr) auto"><span>${K(k).n}</span><b>${fmt(k,v)}<span class="pill ${r}">${RL[r]}</span></b></div>`}).join('');
+ $('wmsg').textContent=template();$('aiS').textContent='';
+}
+$('cpy').onclick=async()=>{try{await navigator.clipboard.writeText($('wmsg').textContent);$('cpy').textContent='Copied';}catch{$('cpy').textContent='Copy not allowed here';}setTimeout(()=>$('cpy').textContent='Copy message',1500);};
+let sample=null;window.claude?.use?.('sample').then(x=>{sample=x;if(x)$('aiBtn').hidden=false;}).catch(()=>{});
+$('aiBtn').onclick=async()=>{
+ const b=$('aiBtn');b.disabled=true;$('aiS').textContent='Writing…';
+ const c=pick(F.year),facts=KPI.map(d=>`${d.n}: ${fmt(d.k,agg(c,d.k))} (target ${d.sum?d.t+'% growth on last year':fmt(d.k,tgt(d.k))})`).join('\n');
+ try{await sample(`You help an Indian college communicate institutional data. Write a short, warm, plain-English message (under 140 words) to this audience: ${WHO[who].n}. ${WHO[who].care}. Use only these figures for ${F.year}, ${F.dept==='all'?'whole college':F.dept}, ${F.mode==='all'?'all modes':F.mode}:\n${facts}\nLead with what matters most to them, be honest about any KPI below target, and end with one clear next step. No headings.`,{modelTier:'quick',onText:({text})=>{$('wmsg').textContent=text}});$('aiS').textContent='AI draft. Check every figure before sending.';}
+ catch(e){$('aiS').textContent=e?.code==='not_granted'?'AI access was not allowed.':'Could not reach the AI just now.';}
+ b.disabled=false;
+};
+
+$('tt').innerHTML=KPI.map(d=>`<tr><td><b>${d.n}</b></td><td>${d.def}</td><td><input id="t-${d.k}" type="number" step="${d.dec===1?0.1:1}" value="${d.t}" style="width:100px"></td><td><input id="b${d.k}" type="number" step="${d.dec===1?0.1:1}" value="${d.band}" style="width:90px"> ${d.sum?'%':d.u==='%'?'points':''}</td></tr>`).join('');
+$('tt').oninput=e=>{const id=e.target.id,p=id[0],k=id.replace(/^(t-|b)/,'');const d=K(k),x=parseFloat(e.target.value);if(isNaN(x))return;if(p==='t')d.t=x;else d.band=x;};
+$('csv').value='year,dept,mode,applications,admitted,enrolled,retention,pass,placement,feedback,sfr\n'+rows.slice(0,4).map(r=>[r.year,r.dept,r.mode,r.applications,r.admitted,r.enrolled,r.retention,r.pass,r.placement,r.feedback,r.sfr].join(',')).join('\n');
+$('load').onclick=()=>{
+ const L=$('csv').value.trim().split(/\r?\n/),h=L.shift().split(',').map(x=>x.trim());
+ const nr=L.map(l=>{const c=l.split(','),o={};h.forEach((k,i)=>o[k]=['year','dept','mode'].includes(k)?(c[i]||'').trim():+c[i]);return o;}).filter(o=>o.year&&o.dept&&o.mode&&o.enrolled>0);
+ if(!nr.length){$('csvS').textContent='No valid rows found.';return;}
+ rows=nr;const ys=[...new Set(rows.map(r=>r.year))].sort();YEARS.splice(0,YEARS.length,...ys);F.year=ys.at(-1);
+ $('fy').innerHTML=ys.map(y=>`<option>${esc(y)}</option>`).join('');$('fy').value=F.year;deptOpts();F.dept=$('fd').value;
+ $('csvS').textContent=`Loaded ${nr.length} rows.`;draw();
+};
+
+const TABS=[['overview','Overview'],['drill','Drill-down'],['risk','At-risk students'],['funnel','Student journey'],['whatif','What if?'],['stake','Stakeholders'],['targets','Targets and data']];
+const drawTabs=()=>$('tabs').innerHTML=TABS.map(([k,l])=>`<button data-t="${k}" aria-selected="${k===tab}">${l}</button>`).join('');
+$('tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;tab=b.dataset.t;TABS.forEach(([k])=>$('p-'+k).hidden=k!==tab);drawTabs();draw();};
+
+function draw(){
+ if(tab==='overview'){drawKpis();drawTrend();drawDept();}
+ if(tab==='funnel')drawFunnel();
+ if(tab==='drill')drawDrill();
+ if(tab==='risk')drawRisk();
+ if(tab==='whatif')drawProj();
+ if(tab==='stake')drawStake();
+ insights();
+}
+drawTabs();draw();
+}
+</script>
+</body>
+</html>
