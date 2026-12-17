@@ -1,0 +1,24 @@
+# systemd unit for the FDP Dashboard live companion API
+# Install:
+#   sudo cp fdp-dashboard.service /etc/systemd/system/
+#   sudo nano /etc/systemd/system/fdp-dashboard.service   # set PRESENTER_KEY and the path to server.js
+#   sudo systemctl daemon-reload && sudo systemctl enable --now fdp-dashboard
+[Unit]
+Description=FDP Dashboard live companion API (Data-Informed Decision-Making session)
+After=network.target
+
+[Service]
+# Change this path if your website folder lives somewhere else
+ExecStart=/usr/bin/env node /var/www/sanjayfuloria.tech/fdp-dashboard/server/server.js
+Environment=PORT=8789
+Environment=HOST=127.0.0.1
+# Choose your own presenter key. You type it on the presenter screen.
+Environment=PRESENTER_KEY=change-me
+# Data is saved in /var/lib/fdp-dashboard/fdp-dashboard.json, outside the website folder
+StateDirectory=fdp-dashboard
+DynamicUser=yes
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

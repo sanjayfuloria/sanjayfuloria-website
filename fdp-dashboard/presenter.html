@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Presenter: live results</title>
+<style>
+:root{--navy:#14213D;--ink:#1C2430;--muted:#5d6878;--line:#dbe3ea;--bg:#EEF3F6;--teal:#0E7C7B;--red:#C8553D;--amber:#E9A23B;--green:#5B9A4A}
+*{box-sizing:border-box}body{margin:0;font:17px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg);display:flex;min-height:100vh}
+h1,h2,h3{font-family:Cambria,Georgia,serif;margin:0 0 .4em;line-height:1.2}
+button{font:inherit;cursor:pointer}
+aside{width:290px;background:var(--navy);color:#fff;padding:14px;overflow:auto;height:100vh;position:sticky;top:0;flex-shrink:0}
+aside .stat{font-size:.85rem;color:#cfe1ee;margin-bottom:10px}
+aside .stat b{font-size:1.6rem;color:#fff;font-family:Cambria,Georgia,serif}
+aside .sec{font:800 .7rem system-ui;letter-spacing:.08em;text-transform:uppercase;margin:12px 0 4px;color:#9fb3c8}
+aside .it{display:flex;gap:6px;align-items:center;width:100%;text-align:left;background:transparent;border:0;color:#fff;padding:6px;border-radius:8px;font-size:.88rem}
+aside .it:hover{background:rgba(255,255,255,.08)}aside .it.sel{background:rgba(255,255,255,.16)}
+aside .it .c{min-width:32px;text-align:center;border-radius:6px;font-weight:800;font-size:.8rem;padding:2px 0}
+aside .it .live{margin-left:auto;font-size:.7rem;background:var(--amber);color:#1C2430;border-radius:999px;padding:1px 7px;font-weight:800}
+aside .tools button{background:#fff;border:0;border-radius:8px;padding:6px 10px;margin:3px 4px 3px 0;font-size:.82rem;font-weight:600}
+main{flex:1;padding:24px 34px;min-width:0}
+.top{display:flex;align-items:center;gap:14px;margin-bottom:14px;flex-wrap:wrap}
+.top .code{font:800 1.4rem system-ui;color:#fff;border-radius:10px;padding:4px 12px}
+.top h1{flex:1;font-size:2rem;margin:0}
+.btn{background:var(--teal);color:#fff;border:0;border-radius:10px;padding:.6em 1.1em;font-weight:700}
+.btn.amber{background:var(--amber);color:#1C2430}.btn.ghost{background:#fff;color:var(--ink);border:1.5px solid #c5d0da}
+.card{background:#fff;border-radius:14px;padding:20px;margin:12px 0;box-shadow:0 1px 3px rgba(20,33,61,.08)}
+.muted{color:var(--muted)}.small{font-size:.85rem}
+.bar{margin:10px 0}.bar .lab{display:flex;justify-content:space-between;gap:10px;font-size:1.05rem}.bar .trk{height:26px;background:#e8eef3;border-radius:8px;overflow:hidden;margin-top:4px}.bar .fill{height:100%;border-radius:8px;transition:width .6s}
+.wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.post{background:#fffbea;border:1px solid #f1e2a8;border-radius:10px;padding:12px;font-size:1rem;position:relative}
+.post.hid{opacity:.35;text-decoration:line-through}
+.post .who{font-size:.78rem;color:var(--muted);margin-top:4px}
+.post button{position:absolute;top:4px;right:4px;border:0;background:transparent;color:#999;font-size:.8rem}
+.split{display:flex;height:22px;border-radius:6px;overflow:hidden;background:#e8eef3;margin:6px 0}.split i{display:block;height:100%}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.big{font:800 3.4rem Cambria,Georgia,serif;color:var(--teal);line-height:1}
+.cloud{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;justify-content:center;padding:20px;min-height:200px}.cloud span{font-family:Cambria,Georgia,serif;line-height:1}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}
+.gcard{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;font-size:.92rem}.gcard.hid{opacity:.35}
+.gcard h4{margin:0 0 4px;font-family:Cambria,Georgia,serif;font-size:1.1rem}.gcard ul{padding-left:18px;margin:6px 0}
+table{border-collapse:collapse;width:100%}td,th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left}
+.join{display:flex;gap:40px;align-items:center;justify-content:center;flex-wrap:wrap;padding:30px}
+.join img{width:340px;height:340px;image-rendering:pixelated;background:#fff;padding:12px;border-radius:12px}
+.join .url{font:800 2.6rem Cambria,Georgia,serif;color:var(--navy)}
+#login{margin:80px auto;max-width:420px}
+input{font:inherit;padding:.6em;border:1px solid #c5d0da;border-radius:10px;width:100%}
+</style>
+</head>
+<body>
+<div id="login" class="card" style="display:none">
+  <h2>Presenter screen</h2>
+  <p class="muted">Enter the presenter key set on the server.</p>
+  <input id="key" type="password" placeholder="Presenter key">
+  <p><button class="btn" id="keygo">Open</button> <span id="keyerr" style="color:#C8553D"></span></p>
+</div>
+<aside id="side" style="display:none"></aside>
+<main id="main" style="display:none"></main>
+<script src="content.js"></script>
+<script>
+'use strict';
+const C = window.CUAP;
+const BASE = location.pathname.replace(/[^/]*$/, '');
+let KEY = localStorage.getItem('cuap-presenter-key') || '';
+let S = null, cur = 'JOIN';
+const $ = (s) => document.querySelector(s);
+function h(tag, attrs, ...kids) {
+  const el = document.createElement(tag);
+  if (attrs) for (const [k, v] of Object.entries(attrs)) {
+    if (v == null || v === false) continue;
+    if (k === 'class') el.className = v; else if (k === 'style' && typeof v === 'object') { for (const [a, b] of Object.entries(v)) el.style.setProperty(a.replace(/[A-Z]/g, (m) => '-' + m.toLowerCase()), b); }
+    else if (k.startsWith('on')) el.addEventListener(k.slice(2), v); else if (k === 'html') el.innerHTML = v; else el.setAttribute(k, v);
+  }
+  for (const k of kids.flat()) if (k != null && k !== false) el.append(k.nodeType ? k : document.createTextNode(String(k)));
+  return el;
+}
+const colorOf = (code) => (C.sections.find((s) => s.acts.includes(code)) || {}).color || '#14213D';
+async function admin(body) {
+  const r = await fetch(BASE + 'api/admin', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-key': KEY }, body: JSON.stringify(body) });
+  await load(); return r.ok;
+}
+async function load() {
+  try {
+    const r = await fetch(BASE + 'api/admin', { headers: { 'x-key': KEY }, cache: 'no-store' });
+    if (r.status === 403) { showLogin('Wrong key'); return; }
+    S = await r.json(); $('#login').style.display = 'none'; $('#side').style.display = ''; $('#main').style.display = '';
+    side(); render();
+  } catch (e) { /* keep last view */ }
+}
+function showLogin(err) { $('#login').style.display = ''; $('#side').style.display = 'none'; $('#main').style.display = 'none'; $('#keyerr').textContent = err || ''; }
+$('#keygo').onclick = () => { KEY = $('#key').value; localStorage.setItem('cuap-presenter-key', KEY); load(); };
+$('#key').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('#keygo').click(); });
+
+function side() {
+  const el = $('#side');
+  const timeLeft = S.timerEnd > S.serverTime ? Math.round((S.timerEnd - S.serverTime) / 60000) + ' min left' : 'off';
+  el.replaceChildren(
+    h('div', { class: 'stat' }, h('b', null, S.people), ' joined'),
+    h('button', { class: 'it' + (cur === 'JOIN' ? ' sel' : ''), onclick: () => { cur = 'JOIN'; side(); render(); } }, h('span', { class: 'c', style: { background: '#fff', color: '#14213D' } }, 'QR'), 'Join screen'),
+    ...C.sections.flatMap((s) => [h('div', { class: 'sec' }, s.n + '. ' + s.name), ...s.acts.map((code) => h('button', { class: 'it' + (cur === code ? ' sel' : ''), onclick: () => { cur = code; side(); render(); } },
+      h('span', { class: 'c', style: { background: s.color } }, code), C.acts[code].title, S.now === code ? h('span', { class: 'live' }, 'NOW') : null))]),
+    h('div', { class: 'sec' }, 'Group timer: ' + timeLeft),
+    h('div', { class: 'tools' }, h('button', { onclick: () => admin({ action: 'timer', minutes: 15 }) }, 'Start 15 min'), h('button', { onclick: () => admin({ action: 'timer', minutes: 5 }) }, '5 min'), h('button', { onclick: () => admin({ action: 'timer', minutes: 0 }) }, 'Stop')),
+    h('div', { class: 'sec' }, 'Session'),
+    h('div', { class: 'tools' }, h('button', { onclick: () => admin({ action: 'now', value: '' }) }, 'Clear "now" banner'), h('button', { onclick: () => { if (prompt('Type RESET to delete ALL responses') === 'RESET') admin({ action: 'resetall', confirm: 'RESET' }); } }, 'Reset all data')),
+  );
+}
+function bars(opts, counts, n, sort, limit) {
+  let list = opts.map((o) => ({ o, v: counts[o.id] || 0 }));
+  if (sort) list.sort((a, b) => b.v - a.v);
+  if (limit) list = list.slice(0, limit);
+  const max = Math.max(1, ...list.map((x) => x.v));
+  return h('div', null, list.map(({ o, v }) => h('div', { class: 'bar' }, h('div', { class: 'lab' }, h('span', null, o.label), h('b', null, (n ? Math.round((v / n) * 100) : 0) + '%  (' + v + ')')), h('div', { class: 'trk' }, h('div', { class: 'fill', style: { width: (v / max) * 100 + '%', background: o.color || colorOf(cur) } })))));
+}
+const P = (id) => S.polls[id] || { n: 0, c: {} };
+const W = (id) => (S.walls[id] ? S.walls[id].items.slice().reverse() : []);
+function wall(id) {
+  const items = W(id);
+  if (!items.length) return h('p', { class: 'muted' }, 'Nothing posted yet.');
+  return h('div', { class: 'wall' }, items.map((x) => h('div', { class: 'post' + (x.hidden ? ' hid' : '') }, x.text, h('div', { class: 'who' }, x.name), h('button', { title: 'Hide / show for participants', onclick: () => admin({ action: 'hide', wall: id, id: x.id }) }, x.hidden ? 'show' : 'hide'))));
+}
+function splitList(items, prefix, choices) {
+  return h('div', null, items.map((it) => {
+    const pc = P(prefix + it.id); const right = pc.n ? Math.round(((pc.c[it.ans] || 0) / pc.n) * 100) : 0;
+    return h('div', { class: 'card', style: { padding: '12px 16px', margin: '8px 0' } }, h('div', null, it.text),
+      h('div', { class: 'split' }, choices.map((c) => h('i', { style: { width: pc.n ? ((pc.c[c.id] || 0) / pc.n) * 100 + '%' : '0', background: c.color } }))),
+      h('div', { class: 'small muted' }, choices.map((c) => c.label + ' ' + (pc.n ? Math.round(((pc.c[c.id] || 0) / pc.n) * 100) : 0) + '%').join(' · ') + ' · ' + pc.n + ' answers · suggested: ' + choices.find((c) => c.id === it.ans).label + (pc.n ? ' (' + right + '% agree)' : '')));
+  }));
+}
+function scoreDist(pollId, max) {
+  const pc = P(pollId); const opts = []; for (let k = max; k >= 0; k--) opts.push({ id: 's' + k, label: k + ' / ' + max });
+  const avg = pc.n ? Object.entries(pc.c).reduce((a, [k, v]) => a + +k.slice(1) * v, 0) / pc.n : 0;
+  return h('div', null, h('div', { class: 'row' }, h('div', { class: 'big' }, avg.toFixed(1)), h('div', { class: 'muted' }, 'average score out of ' + max + '<br>'.replace('<br>', ''), h('br'), pc.n + ' finished')), bars(opts, pc.c, pc.n));
+}
+function cloud(items) {
+  const f = {}; for (const x of items) { if (x.hidden) continue; const w = x.text.toLowerCase().replace(/[^\p{L}\p{N}\- ]/gu, '').trim().split(/\s+/)[0]; if (w) f[w] = (f[w] || 0) + 1; }
+  const arr = Object.entries(f).sort((a, b) => b[1] - a[1]).slice(0, 60); const max = Math.max(1, ...arr.map((x) => x[1]));
+  const cols = ['#0E7C7B', '#3D8EB9', '#E9A23B', '#6B4E9B', '#C8553D', '#5B9A4A'];
+  return h('div', { class: 'cloud' }, arr.map(([w, n], i) => h('span', { style: { fontSize: (1.2 + (n / max) * 3.4) + 'rem', color: cols[i % cols.length] } }, w)));
+}
+function gcard(x) {
+  const g = x.data || {};
+  return h('div', { class: 'gcard' + (x.hidden ? ' hid' : '') }, h('div', { class: 'small muted' }, (g.group || 'Group') + (g.members ? ' · ' + g.members : '') + ' · posted by ' + x.name), h('h4', null, g.decision || ''),
+    h('ul', null, (g.kpis || []).filter((k) => k.name).map((k) => h('li', null, h('b', null, k.name), ' ', h('span', { class: 'muted' }, '(' + (k.type === 'lead' ? 'leading' : 'lagging') + (k.target ? ', target ' + k.target : '') + (k.owner ? ', owner ' + k.owner : '') + (k.vis ? ', ' + k.vis : '') + ')')))),
+    h('div', { class: 'small' }, h('b', null, g.dtype || ''), ' · shared with ' + (g.share || []).join(', ') + ' · ' + (g.freq || '')), g.action ? h('div', { class: 'small' }, h('b', null, 'Action: '), g.action) : null,
+    h('button', { class: 'btn ghost', style: { marginTop: '6px', padding: '.2em .7em', fontSize: '.8rem' }, onclick: () => admin({ action: 'hidegroup', id: x.id }) }, x.hidden ? 'Show' : 'Hide'));
+}
+const R = {
+  '1A': () => { const pc = P('decision'); return [h('p', { class: 'muted' }, pc.n + ' votes'), bars(C.decision.map((d) => ({ id: d.id, label: d.id + '. ' + d.label, color: d.color })), pc.c, pc.n)]; },
+  '1B': () => splitList(C.driven, 'dd_', [{ id: 'driven', label: 'Data-driven', color: '#3D8EB9' }, { id: 'informed', label: 'Data-informed', color: '#0E7C7B' }]),
+  '2A': () => [h('p', { class: 'muted' }, 'SMART KPIs written by participants'), wall('kpi')],
+  '2B': () => { const pc = P('kpi1'); return [h('p', { class: 'muted' }, pc.n + ' votes · all 15 KPIs, most popular first'), bars(C.kpiList.map((k) => ({ id: k.id, label: k.label + '  ·  ' + k.dom })), pc.c, pc.n, true)]; },
+  '2C': () => [h('div', { class: 'grid2' }, h('div', { class: 'card' }, h('h3', null, 'Scores'), scoreDist('ll_score', 12)), h('div', { class: 'card' }, h('h3', null, 'Most missed'),
+    h('table', null, C.leadlag.map((it) => { const pc = P('ll_' + it.id); return { it, p: pc.n ? (pc.c[it.ans] || 0) / pc.n : 1, n: pc.n }; }).sort((a, b) => a.p - b.p).map(({ it, p, n }) => h('tr', null, h('td', null, it.text), h('td', null, it.ans === 'lead' ? 'Leading' : 'Lagging'), h('td', null, h('b', null, Math.round(p * 100) + '%'), h('span', { class: 'muted small' }, ' of ' + n)))))))],
+  '2D': () => wall('vanity'),
+  '3A': () => { const a = P('five_table'), b = P('five_chart'); const pct = (p) => (p.n ? Math.round(((p.c.right || 0) / p.n) * 100) : 0);
+    return [h('p', { class: 'muted' }, '% who spotted the weakest course in five seconds'), h('div', { class: 'grid2' }, h('div', { class: 'card' }, h('h3', null, 'Spreadsheet of numbers'), h('div', { class: 'big', style: { color: '#8796a5' } }, pct(a) + '%'), h('div', { class: 'muted' }, a.n + ' answers')),
+      h('div', { class: 'card' }, h('h3', null, 'Sorted bar, colour for the problem'), h('div', { class: 'big', style: { color: '#E9A23B' } }, pct(b) + '%'), h('div', { class: 'muted' }, b.n + ' answers')))]; },
+  '3B': () => [h('div', { class: 'grid2' }, h('div', { class: 'card' }, h('h3', null, 'Scores'), scoreDist('cc_score', 6)), h('div', { class: 'card' }, h('h3', null, 'Per question'),
+    C.chartQs.map((q) => { const pc = P('cc_' + q.id); const top = Object.entries(pc.c).sort((a, b) => b[1] - a[1]); return h('div', { class: 'small', style: { padding: '6px 0', borderBottom: '1px solid #dbe3ea' } }, q.q, h('br'), h('b', null, (pc.n ? Math.round(((pc.c[q.ans] || 0) / pc.n) * 100) : 0) + '% right'), top.filter(([k]) => k !== q.ans).slice(0, 1).map(([k, v]) => h('span', { class: 'muted' }, ' · common wrong pick: ' + C.charts.find((c) => c.id === k).label + ' (' + v + ')'))); })))],
+  '3C': () => { const pc = P('tile'); return [h('p', { class: 'muted' }, pc.n + ' votes'), bars(C.tiles.map((t) => ({ id: t.id, label: t.label })), pc.c, pc.n, true)]; },
+  '4A': () => wall('story'),
+  '4B': () => splitList(C.ethics, 'eth_', [{ id: 'ok', label: 'OK', color: '#5B9A4A' }, { id: 'no', label: 'Not OK', color: '#C8553D' }]),
+  '5A': () => [h('p', { class: 'muted' }, S.groups.length + ' group dashboards posted. Pick two or three to present for one minute each.'), h('div', { class: 'gal' }, S.groups.slice().sort((a, b) => b.ts - a.ts).map(gcard))],
+  '5B': () => R['5A'](),
+  '6A': () => wall('pledge'),
+  '6B': () => [h('div', { class: 'grid2' }, h('div', { class: 'card' }, h('h3', null, 'Class'), h('div', { class: 'big' }, S.quiz.avg.toFixed(1) + ' / 5'), h('p', { class: 'muted' }, S.quiz.n + ' completed'),
+    bars([5, 4, 3, 2, 1, 0].map((k) => ({ id: 's' + k, label: k + ' correct' })), Object.fromEntries(S.quiz.dist.map((v, k) => ['s' + k, v])), S.quiz.n)),
+    h('div', { class: 'card' }, h('h3', null, 'Leaderboard'), h('table', null, S.quiz.top.map((x, i) => h('tr', null, h('td', null, ['🥇', '🥈', '🥉'][i] || i + 1), h('td', null, x.name), h('td', null, h('b', null, x.score + '/5')), h('td', { class: 'muted' }, Math.round(x.ms / 1000) + ' s'))))))],
+  '6C': () => { const pc = P('rating'); const avg = pc.n ? Object.entries(pc.c).reduce((a, [k, v]) => a + +k.slice(1) * v, 0) / pc.n : 0;
+    return [h('div', { class: 'row' }, h('div', { class: 'big' }, avg.toFixed(1) + ' ★'), h('div', { class: 'muted' }, pc.n + ' ratings')), h('div', { class: 'card' }, cloud(W('word')))]; },
+};
+function render() {
+  const m = $('#main');
+  if (cur === 'JOIN') {
+    const url = location.origin + BASE;
+    const st = Object.entries(S.states || {}).sort((a, b) => b[1] - a[1]);
+    m.replaceChildren(h('div', { class: 'join' }, h('img', { src: 'qr.png', alt: 'QR code to join' }), h('div', null, h('h1', { style: { fontSize: '2.2rem' } }, 'Join the live companion'), h('div', { class: 'url' }, url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')), h('p', { class: 'muted', style: { fontSize: '1.2rem' } }, 'Phone or laptop. No sign-up. Keep it open all session.'), h('div', { class: 'big' }, S.people), h('div', { class: 'muted' }, 'participants joined'))),
+      st.length ? h('div', { class: 'card' }, h('h3', null, 'Where we are joining from'), h('div', { class: 'row' }, st.map(([k, v]) => h('span', { style: { background: '#EEF3F6', borderRadius: '999px', padding: '4px 12px' } }, k + ' ', h('b', null, v))))) : null);
+    return;
+  }
+  const a = C.acts[cur];
+  m.replaceChildren(h('div', { class: 'top' }, h('span', { class: 'code', style: { background: colorOf(cur) } }, cur), h('h1', null, a.title),
+    S.now === cur ? h('button', { class: 'btn amber', onclick: () => admin({ action: 'now', value: '' }) }, 'Shown to participants ✓') : h('button', { class: 'btn', onclick: () => admin({ action: 'now', value: cur }) }, 'Send participants here')),
+    h('div', { class: 'muted small', style: { marginBottom: '10px' } }, 'Slide ' + a.slide + ' · refreshes every 3 seconds'), ...[].concat(R[cur]()));
+}
+if (KEY) load(); else showLogin();
+setInterval(() => { if (KEY && !document.hidden) load(); }, 3000);
+</script>
+</body>
+</html>

@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Live companion: Data-Informed Decision-Making</title>
+<meta name="claude:search" content="A mobile-friendly companion web app for a 90-minute faculty training session on data-informed decision-making. Participants join with a first name, then work through six sections that follow the slides: live polls, a SMART KPI builder, a leading-or-lagging sorting game, a five-second dashboard test, a chart-picking quiz, a story builder, an ethics check, a group dashboard workspace and a final quiz with a leaderboard.">
+<meta name="description" content="Participant companion app for the session on Institutional KPIs, Dashboards and Stakeholder Engagement">
+<meta name="theme-color" content="#14213D">
+<style>
+:root{--navy:#14213D;--ink:#1C2430;--muted:#5d6878;--line:#dbe3ea;--bg:#EEF3F6;--card:#fff;--teal:#0E7C7B;--blue:#3D8EB9;--amber:#E9A23B;--purple:#6B4E9B;--red:#C8553D;--green:#5B9A4A;--r:14px}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:120px}
+body{margin:0;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif;color:var(--ink);background:var(--bg);padding-bottom:84px}
+h1,h2,h3{font-family:Cambria,Georgia,"Times New Roman",serif;line-height:1.2;margin:0 0 .4em}
+h1{font-size:1.7rem}h2{font-size:1.35rem}h3{font-size:1.1rem}
+a{color:var(--teal)}
+button{font:inherit;cursor:pointer}
+input,select,textarea{font:inherit;width:100%;padding:.6em .7em;border:1px solid #c5d0da;border-radius:10px;background:#fff;color:var(--ink)}
+textarea{min-height:76px;resize:vertical}
+label{display:block;font-size:.85rem;font-weight:600;color:var(--muted);margin:.7em 0 .25em}
+.wrap{max-width:860px;margin:0 auto;padding:0 14px}
+header.top{position:sticky;top:0;z-index:20;background:var(--navy);color:#fff;box-shadow:0 2px 10px rgba(0,0,0,.15)}
+header.top .wrap{display:flex;align-items:center;gap:10px;min-height:56px}
+.brand{font-family:Cambria,Georgia,serif;font-weight:700;font-size:1.05rem;flex:1;line-height:1.15;cursor:pointer}
+.brand small{display:block;font:500 .72rem system-ui,sans-serif;color:#9fb3c8;letter-spacing:.02em}
+.live{font-size:.75rem;display:flex;align-items:center;gap:6px;color:#cfe1ee;white-space:nowrap}
+.dot{width:9px;height:9px;border-radius:50%;background:#5B9A4A;box-shadow:0 0 0 3px rgba(91,154,74,.3)}
+.dot.off{background:#E9A23B;box-shadow:0 0 0 3px rgba(233,162,59,.3)}
+.nowbar{display:none;background:var(--amber);color:#1C2430}
+.nowbar.show{display:block}
+.nowbar .wrap{display:flex;align-items:center;gap:10px;padding:8px 14px;font-weight:600;font-size:.92rem}
+.nowbar .wrap span{flex:1}
+.nowbar button{background:var(--navy);color:#fff;border:0;border-radius:999px;padding:.4em 1em;font-weight:700}
+.timer{display:none;background:var(--red);color:#fff;text-align:center;font-weight:700;padding:6px;font-variant-numeric:tabular-nums}
+.timer.show{display:block}
+nav.tabs{position:fixed;bottom:0;left:0;right:0;z-index:20;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs a{flex:1;max-width:120px;text-align:center;text-decoration:none;color:var(--muted);font-size:.68rem;padding:7px 2px 8px;border-top:3px solid transparent;line-height:1.2}
+nav.tabs a b{display:block;font-size:1.05rem;color:var(--ink);font-family:Cambria,Georgia,serif}
+nav.tabs a.on{border-top-color:var(--c,#0E7C7B);color:var(--ink);background:#f6f9fb}
+.hero{background:var(--navy);color:#fff;padding:26px 0 30px}
+.hero p{color:#cfe1ee;margin:.3em 0}
+.card{background:var(--card);border-radius:var(--r);padding:18px;margin:14px 0;box-shadow:0 1px 3px rgba(20,33,61,.08);border:1px solid #e3eaf0}
+.act{scroll-margin-top:120px;transition:box-shadow .4s}
+.act.flash{box-shadow:0 0 0 4px var(--amber)}
+.code{display:inline-flex;align-items:center;justify-content:center;min-width:38px;height:28px;padding:0 8px;border-radius:8px;background:var(--c,#0E7C7B);color:#fff;font-weight:800;font-size:.9rem;margin-right:8px;font-family:system-ui,sans-serif}
+.acthead{display:flex;align-items:flex-start;gap:4px;margin-bottom:6px}
+.acthead h3{flex:1;margin:2px 0 0}
+.slide{font-size:.72rem;color:var(--muted);white-space:nowrap;margin-top:6px}
+.secthead{padding:22px 0 4px}
+.secthead .num{font:800 .8rem system-ui;letter-spacing:.08em;text-transform:uppercase;color:var(--c)}
+.muted{color:var(--muted)}.small{font-size:.85rem}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:560px){.grid2{grid-template-columns:1fr}}
+.opt{display:block;width:100%;text-align:left;background:#fff;border:2px solid var(--line);border-radius:12px;padding:12px 14px;margin:8px 0;color:var(--ink);transition:.15s}
+.opt:hover{border-color:#9db3c4}
+.opt.sel{border-color:var(--c,#0E7C7B);background:#f1f8f8}
+.opt b{font-family:Cambria,Georgia,serif}
+.opt.right{border-color:var(--green);background:#eef6ec}
+.opt.wrong{border-color:var(--red);background:#fbefec}
+.btn{display:inline-block;background:var(--c,#0E7C7B);color:#fff;border:0;border-radius:10px;padding:.65em 1.2em;font-weight:700;text-decoration:none}
+.btn.ghost{background:#fff;color:var(--ink);border:1.5px solid #c5d0da}
+.btn:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.chip{border:1.5px solid #c5d0da;background:#fff;border-radius:999px;padding:.35em .85em;font-size:.86rem;color:var(--ink)}
+.chip.sel{background:var(--c,#0E7C7B);border-color:var(--c,#0E7C7B);color:#fff}
+.bars{margin-top:10px}
+.bar{margin:7px 0}
+.bar .lab{display:flex;justify-content:space-between;font-size:.86rem;gap:8px}
+.bar .trk{height:14px;background:#e8eef3;border-radius:7px;overflow:hidden;margin-top:3px}
+.bar .fill{height:100%;border-radius:7px;background:var(--c,#0E7C7B);transition:width .6s}
+.bar.mine .lab{font-weight:700}
+.note{background:#f3f7fa;border-left:4px solid var(--c,#0E7C7B);padding:10px 12px;border-radius:0 10px 10px 0;margin:10px 0;font-size:.92rem}
+.ok{color:var(--green);font-weight:700}.bad{color:var(--red);font-weight:700}
+.scen{border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0}
+.scen .btns{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.scen .btns button{flex:1;min-width:130px;border:2px solid var(--line);background:#fff;border-radius:10px;padding:.5em;font-weight:600}
+.scen .btns button.sel{border-color:var(--c)}
+.split{display:flex;height:10px;border-radius:5px;overflow:hidden;margin-top:8px;background:#e8eef3}
+.split i{display:block;height:100%}
+.wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;margin-top:10px}
+.post{background:#fffbea;border:1px solid #f1e2a8;border-radius:10px;padding:10px;font-size:.9rem}
+.post .who{font-size:.75rem;color:var(--muted);margin-top:4px}
+.post.me{background:#eaf6f5;border-color:#b6dcda}
+.kpisent{font-family:Cambria,Georgia,serif;font-size:1.08rem;background:#f3f7fa;border-radius:10px;padding:12px;margin:10px 0;border:1px dashed #9db3c4}
+.smart{display:flex;gap:6px;margin:8px 0}
+.smart span{flex:1;text-align:center;padding:6px 0;border-radius:8px;background:#e8eef3;font-weight:800;color:#8796a5;font-size:.95rem}
+.smart span.on{background:var(--green);color:#fff}
+.game{text-align:center;padding:8px 0}
+.game .item{font-family:Cambria,Georgia,serif;font-size:1.3rem;margin:14px 0;min-height:3.2em;display:flex;align-items:center;justify-content:center}
+.big2{display:flex;gap:10px}.big2 button{flex:1;padding:16px 8px;border-radius:12px;border:0;color:#fff;font-weight:800;font-size:1.05rem}
+.prog{height:6px;background:#e8eef3;border-radius:3px;overflow:hidden}.prog i{display:block;height:100%;background:var(--c)}
+.score{font-size:2.4rem;font-weight:800;font-family:Cambria,Georgia,serif;color:var(--c)}
+.flashbox{border:2px solid var(--line);border-radius:12px;padding:12px;min-height:220px;position:relative;background:#fff}
+.count{position:absolute;top:8px;right:10px;background:var(--red);color:#fff;border-radius:999px;width:38px;height:38px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1.1rem}
+table.dense{width:100%;border-collapse:collapse;font-size:.78rem}
+table.dense th,table.dense td{border:1px solid #cfd8e0;padding:4px 5px;text-align:right}
+table.dense th:first-child,table.dense td:first-child{text-align:left}
+table.dense th{background:#f0f3f6}
+.chartopts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:10px}
+.chartopts button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 6px;border:2px solid var(--line);border-radius:12px;background:#fff;font-size:.85rem;font-weight:600}
+.chartopts button svg{width:64px;height:40px}
+.chartopts button.right{border-color:var(--green);background:#eef6ec}.chartopts button.wrong{border-color:var(--red);background:#fbefec}
+.msg{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:10px;box-shadow:0 4px 12px rgba(20,33,61,.06)}
+.msg .to{font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;color:var(--purple);font-weight:800}
+.kpirow{border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0;background:#fbfcfd}
+.kpirow h4{margin:0 0 4px;font-family:Cambria,Georgia,serif}
+.mock{background:#14213D;border-radius:14px;padding:14px;color:#fff;margin-top:12px}
+.mock .mh{display:flex;justify-content:space-between;gap:8px;font-size:.8rem;color:#9fb3c8;margin-bottom:8px}
+.mock .q{font-family:Cambria,Georgia,serif;font-size:1.05rem;color:#fff;margin-bottom:10px}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+@media(max-width:560px){.tiles{grid-template-columns:1fr}}
+.tile{background:#fff;color:var(--ink);border-radius:10px;padding:10px;min-height:118px;font-size:.78rem}
+.tile .tn{font-weight:700;font-size:.8rem;margin-bottom:4px}
+.tile .tv{font:800 1.6rem Cambria,Georgia,serif;color:var(--teal)}
+.tile .tag{display:inline-block;font-size:.65rem;font-weight:800;padding:1px 6px;border-radius:6px;background:#e8eef3;color:var(--muted);margin-bottom:4px}
+.tile .tag.lead{background:#e5f2f1;color:var(--teal)}
+.checks{font-size:.88rem;margin:8px 0}
+.checks div::before{content:"\2610  "}.checks div.done::before{content:"\2611  ";color:var(--green)}
+.checks div.done{color:var(--green)}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.gcard{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;font-size:.85rem}
+.gcard h4{margin:0 0 4px;font-family:Cambria,Georgia,serif;font-size:1rem}
+.gcard ul{padding-left:18px;margin:6px 0}
+.stars{display:flex;gap:6px}.stars button{font-size:2rem;background:none;border:0;color:#c5d0da;padding:0 2px}.stars button.on{color:var(--amber)}
+.cloud{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;justify-content:center;padding:10px;min-height:60px}
+.cloud span{font-family:Cambria,Georgia,serif;line-height:1}
+.board{width:100%;border-collapse:collapse;font-size:.9rem;margin-top:8px}.board td{padding:5px;border-bottom:1px solid var(--line)}
+.secgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin:14px 0}
+.seccard{background:#fff;border-radius:var(--r);padding:14px;border-top:5px solid var(--c);text-decoration:none;color:var(--ink);box-shadow:0 1px 3px rgba(20,33,61,.08)}
+.seccard .n{font:800 .75rem system-ui;letter-spacing:.08em;color:var(--c);text-transform:uppercase}
+.seccard ul{margin:6px 0 0;padding-left:0;list-style:none;font-size:.86rem}
+.seccard li{margin:3px 0}.seccard li b{display:inline-block;min-width:28px;color:var(--c)}
+.join{max-width:520px;margin:30px auto}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:.6em 1.2em;border-radius:999px;font-weight:600;opacity:0;transition:.3s;z-index:40;pointer-events:none}
+.toast.show{opacity:1}
+.hidden{display:none!important}
+@media print{header.top,nav.tabs,.nowbar,.timer,.noprint{display:none!important}body{background:#fff;padding:0}.card{box-shadow:none;break-inside:avoid}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="brand" onclick="go('home')">Data-Informed Decision-Making<small>LIVE COMPANION · UGC MMTTC GURU DAKSHTA FIP</small></div>
+  <div class="live"><span class="dot" id="dot"></span><span id="livetxt">Connecting…</span></div>
+</div></header>
+<div class="nowbar" id="nowbar"><div class="wrap"><span id="nowtxt"></span><button id="nowgo">Go</button></div></div>
+<div class="timer" id="timer"></div>
+<main id="main"></main>
+<nav class="tabs" id="tabs"></nav>
+<div class="toast" id="toast"></div>
+
+<script src="content.js"></script>
+<script>
+'use strict';
+const C = window.CUAP;
+const NS = 'cuap1:';
+const ls = { get(k, d) { try { const v = localStorage.getItem(NS + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(NS + k, JSON.stringify(v)); } catch (e) {} } };
+const $ = (s, r) => (r || document).querySelector(s);
+function h(tag, attrs, ...kids) {
+  const el = document.createElement(tag);
+  if (attrs) for (const [k, v] of Object.entries(attrs)) {
+    if (v == null || v === false) continue;
+    if (k === 'class') el.className = v;
+    else if (k === 'style' && typeof v === 'object') { for (const [sk, sv] of Object.entries(v)) { if (sk.startsWith('--')) el.style.setProperty(sk, sv); else el.style[sk] = sv; } }
+    else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else if (k === 'html') el.innerHTML = v;
+    else el.setAttribute(k, v === true ? '' : v);
+  }
+  for (const k of kids.flat()) if (k != null && k !== false) el.append(k.nodeType ? k : document.createTextNode(String(k)));
+  return el;
+}
+function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('show'), 1900); }
+const secOf = (code) => C.sections.find((s) => s.acts.includes(code));
+const colorOf = (code) => (secOf(code) || {}).color || '#0E7C7B';
+
+// ---------- identity ----------
+let me = ls.get('me', null);
+if (!ls.get('cid', null)) ls.set('cid', 'p' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4));
+const CID = ls.get('cid');
+const mine = ls.get('mine', {}); // my answers, for "My notes" and offline mode
+function saveMine(k, v) { mine[k] = v; ls.set('mine', mine); }
+
+// ---------- live layer ----------
+const BASE = location.pathname.replace(/[^/]*$/, '');
+let online = false, S = null, clockSkew = 0;
+const listeners = new Set();
+async function api(route, data) {
+  try {
+    const r = await fetch(BASE + 'api/' + route, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ cid: CID, name: me ? me.name : '' }, data)) });
+    if (r.status === 429) { toast('Saved. (Posting limit reached)'); return false; }
+    if (!r.ok) throw new Error(r.status);
+    setOnline(true); refresh(); return true;
+  } catch (e) { setOnline(false); return false; }
+}
+function setOnline(v) {
+  online = v;
+  $('#dot').classList.toggle('off', !v);
+  $('#livetxt').textContent = v ? (S ? S.people + ' joined' : 'Live') : 'Offline mode';
+}
+let inflight = false;
+async function refresh() {
+  if (inflight) return; inflight = true;
+  try {
+    const r = await fetch(BASE + 'api/state', { cache: 'no-store' });
+    if (!r.ok) throw new Error(r.status);
+    S = await r.json(); clockSkew = S.serverTime - Date.now();
+    setOnline(true); onState();
+  } catch (e) { setOnline(false); }
+  inflight = false;
+}
+function loop() { if (!document.hidden) refresh(); setTimeout(loop, 4000 + Math.random() * 1500); }
+document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
+function onState() {
+  listeners.forEach((f) => { try { f(); } catch (e) { console.error(e); } });
+  // "now" banner
+  const nb = $('#nowbar');
+  if (S && S.now && C.acts[S.now]) {
+    const seen = ls.get('seenNow', '');
+    $('#nowtxt').textContent = 'Now in the session: ' + S.now + ' · ' + C.acts[S.now].title;
+    nb.classList.toggle('show', !(curView === 's' + S.now[0] && seen === S.now));
+    $('#nowgo').onclick = () => { ls.set('seenNow', S.now); go('s' + S.now[0], S.now); nb.classList.remove('show'); };
+  } else nb.classList.remove('show');
+}
+function pollCounts(id) { return S && S.polls[id] ? S.polls[id] : { n: 0, c: {} }; }
+function wallItems(id) { return S && S.walls[id] ? S.walls[id].items : []; }
+
+// timer
+setInterval(() => {
+  const t = $('#timer');
+  if (S && S.timerEnd && S.timerEnd > Date.now() + clockSkew) {
+    const left = Math.round((S.timerEnd - Date.now() - clockSkew) / 1000);
+    t.textContent = '⏱ Group activity: ' + Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0') + ' left';
+    t.classList.add('show');
+  } else t.classList.remove('show');
+}, 1000);
+
+// ---------- reusable widgets ----------
+function bars(opts, counts, n, myChoice, color, sort) {
+  const box = h('div', { class: 'bars' });
+  let list = opts.map((o) => ({ o, v: counts[o.id] || 0 }));
+  if (sort) list.sort((a, b) => b.v - a.v);
+  if (sort && typeof sort === 'number') list = list.slice(0, sort);
+  const max = Math.max(1, ...list.map((x) => x.v));
+  for (const { o, v } of list) {
+    const pct = n ? Math.round((v / n) * 100) : 0;
+    const isMine = [].concat(myChoice || []).includes(o.id);
+    box.append(h('div', { class: 'bar' + (isMine ? ' mine' : '') },
+      h('div', { class: 'lab' }, h('span', null, (isMine ? '✓ ' : '') + o.label), h('span', null, pct + '% (' + v + ')')),
+      h('div', { class: 'trk' }, h('div', { class: 'fill', style: { width: (v / max) * 100 + '%', background: o.color || color } }))));
+  }
+  return box;
+}
+function liveNote() { return online ? null : h('div', { class: 'note small' }, 'Offline mode: your answers are saved on this device. Class results appear when the connection returns.'); }
+function resBox(render) {
+  const box = h('div');
+  const f = () => { box.replaceChildren(...[].concat(render()).filter(Boolean)); };
+  listeners.add(f); f();
+  return box;
+}
+
+// ---------- activities ----------
+const A = {};
+
+function pollAct(code, pollId, options, opts = {}) {
+  const color = colorOf(code);
+  const box = h('div');
+  const draw = () => {
+    const my = mine['poll_' + pollId];
+    box.replaceChildren();
+    if (opts.intro) box.append(opts.intro);
+    const optWrap = h('div', { class: opts.grid ? 'grid2' : '' });
+    for (const o of options) {
+      optWrap.append(h('button', { class: 'opt' + (my === o.id ? ' sel' : ''), onclick: async () => { saveMine('poll_' + pollId, o.id); draw(); await api('vote', { poll: pollId, choice: o.id }); toast('Vote recorded'); } },
+        o.badge ? h('b', null, o.badge + '. ') : null, h('b', null, o.label), o.desc ? h('div', { class: 'small muted' }, o.desc) : null));
+    }
+    box.append(optWrap);
+    if (my) box.append(h('h3', { style: { marginTop: '14px' } }, 'Live results'), resBox(() => {
+      const pc = pollCounts(pollId);
+      if (!online) return [liveNote()];
+      return [h('div', { class: 'small muted' }, pc.n + ' votes so far'), bars(options, pc.c, pc.n, my, color, opts.sort)];
+    }));
+    else box.append(h('p', { class: 'small muted' }, 'Results appear after you vote.'));
+    if (opts.after) box.append(opts.after);
+  };
+  draw();
+  return box;
+}
+
+A['1A'] = () => pollAct('1A', 'decision', C.decision.map((d) => ({ id: d.id, badge: d.id, label: d.label, desc: d.desc, color: d.color })), {
+  grid: true, intro: h('p', null, 'Think of the last big decision in your department (a timetable change, a new elective, an admission policy). How was it really made?'),
+  after: h('div', { class: 'note' }, 'If most of the room picks A, B or C, that is the point of today: evidence is rarely the default, even in academia.'),
+});
+
+function sortAct(code, items, choices, pollPrefix) {
+  const color = colorOf(code);
+  const box = h('div');
+  for (const it of items) {
+    const key = pollPrefix + it.id;
+    const card = h('div', { class: 'scen' });
+    const draw = () => {
+      const my = mine[key];
+      card.replaceChildren(h('div', null, it.text));
+      card.append(h('div', { class: 'btns' }, choices.map((c) => h('button', { class: my === c.id ? 'sel' : '', style: { '--c': c.color }, onclick: async () => { if (mine[key]) return; saveMine(key, c.id); draw(); api('vote', { poll: key, choice: c.id }); } }, c.label))));
+      if (my) {
+        const right = my === it.ans;
+        card.append(h('div', { class: 'note', style: { '--c': right ? 'var(--green)' : 'var(--red)' } }, h('span', { class: right ? 'ok' : 'bad' }, right ? 'Agreed. ' : 'Think again. '), it.why));
+        card.append(resBox(() => {
+          if (!online) return null;
+          const pc = pollCounts(key); if (!pc.n) return null;
+          return [h('div', { class: 'split' }, choices.map((c) => h('i', { style: { width: ((pc.c[c.id] || 0) / pc.n) * 100 + '%', background: c.color } }))),
+            h('div', { class: 'small muted' }, 'Class: ' + choices.map((c) => c.label + ' ' + Math.round(((pc.c[c.id] || 0) / pc.n) * 100) + '%').join(' · ') + ' (' + pc.n + ')')];
+        }));
+      }
+    };
+    draw(); box.append(card);
+  }
+  return box;
+}
+A['1B'] = () => h('div', null, h('p', null, 'For each decision, should the number decide (data-driven), or should people decide with data as a key input (data-informed)?'),
+  sortAct('1B', C.driven, [{ id: 'driven', label: 'Data-driven is fine', color: '#3D8EB9' }, { id: 'informed', label: 'Needs data-informed judgement', color: '#0E7C7B' }], 'dd_'));
+
+A['2A'] = () => {
+  const color = colorOf('2A');
+  const st = Object.assign({ weak: C.weakKpis[0], measure: '', base: '', target: '', when: '', freq: 'each semester', source: C.sources[0], owner: C.owners[0], link: '' }, ls.get('kpiDraft', {}));
+  const box = h('div');
+  box.append(h('p', null, 'Turn a weak KPI into a strong one. Pick a weak KPI, then fill the blanks. Watch the SMART meter light up.'));
+  const chips = h('div', { class: 'chips' });
+  const drawChips = () => chips.replaceChildren(...C.weakKpis.map((w) => h('button', { class: 'chip' + (st.weak === w ? ' sel' : ''), onclick: () => { st.weak = w; drawChips(); upd(); } }, '"' + w + '"')));
+  drawChips(); box.append(h('label', null, 'Weak KPI'), chips);
+  const f = (k, lab, el) => { el.value = st[k]; el.addEventListener('input', () => { st[k] = el.value; upd(); }); return h('div', null, h('label', null, lab), el); };
+  const sel = (arr) => h('select', null, arr.map((x) => h('option', { value: x }, x)));
+  box.append(f('measure', 'What exactly will you measure?', h('input', { placeholder: 'e.g. first-year progression rate' })));
+  box.append(h('div', { class: 'grid2' }, f('base', 'Current value (baseline)', h('input', { placeholder: 'e.g. 82%' })), f('target', 'Target', h('input', { placeholder: 'e.g. 88%' }))));
+  box.append(h('div', { class: 'grid2' }, f('when', 'By when?', h('input', { placeholder: 'e.g. June 2027' })), f('freq', 'Measured how often?', sel(C.freqs))));
+  box.append(h('div', { class: 'grid2' }, f('source', 'Data source', sel(C.sources)), f('owner', 'Owner', sel(C.owners))));
+  box.append(f('link', 'Which goal or NAAC/NIRF area does it serve? (Relevant)', h('input', { placeholder: 'e.g. Student progression, NAAC Criterion 2' })));
+  const sent = h('div', { class: 'kpisent' }); const meter = h('div', { class: 'smart' });
+  box.append(h('label', null, 'Your KPI as one sentence'), sent, meter);
+  const post = h('button', { class: 'btn', style: { '--c': color } }, 'Post to the class KPI wall');
+  box.append(post);
+  const verb = () => /reduce|dropout|absent|fail/i.test(st.measure) ? 'Reduce' : 'Raise';
+  function text() {
+    const m = st.measure || '[measure]';
+    return verb() + ' ' + m + (st.base ? ' from ' + st.base : '') + ' to ' + (st.target || '[target]') + ' by ' + (st.when || '[date]') + ', measured ' + st.freq + ' from ' + st.source + ', owned by the ' + st.owner + (st.link ? ' (serves: ' + st.link + ')' : '') + '.';
+  }
+  function upd() {
+    ls.set('kpiDraft', st);
+    sent.textContent = text();
+    const ok = { S: st.measure.trim().length > 5, M: !!(st.base && st.target), A: !!st.owner, R: st.link.trim().length > 3, T: !!st.when.trim() };
+    meter.replaceChildren(...Object.entries(ok).map(([k, v]) => h('span', { class: v ? 'on' : '' }, k)));
+    post.disabled = !Object.values(ok).every(Boolean);
+    post.textContent = post.disabled ? 'Complete all five letters to post' : 'Post to the class KPI wall';
+  }
+  post.onclick = async () => { const t = text(); saveMine('kpi', t); await api('post', { wall: 'kpi', text: t }); toast('Posted to the KPI wall'); };
+  upd();
+  box.append(h('h3', { style: { marginTop: '16px' } }, 'Class KPI wall'), wallBox('kpi', 'kpi', 12));
+  return box;
+};
+
+function wallBox(wallId, mineKey, limit) {
+  return resBox(() => {
+    let items = online ? wallItems(wallId).slice().reverse() : [];
+    if (!online && mine[mineKey]) items = [].concat(mine[mineKey]).map((t) => ({ text: t, name: me && me.name, mine: true }));
+    if (limit) items = items.slice(0, limit);
+    if (!items.length) return [liveNote() || h('p', { class: 'small muted' }, 'Nothing posted yet. Be the first.')];
+    return [liveNote(), h('div', { class: 'wall' }, items.map((x) => h('div', { class: 'post' + (x.mine || (me && x.name === me.name) ? ' me' : '') }, x.text, h('div', { class: 'who' }, x.name || ''))))];
+  });
+}
+
+A['2B'] = () => pollAct('2B', 'kpi1', C.kpiList.map((k) => ({ id: k.id, label: k.label, desc: k.dom })), {
+  grid: true, sort: 8, intro: h('p', null, 'From the balanced framework on the slide: if your department could track only ONE KPI from next week, which would it be?'),
+  after: h('div', { class: 'note' }, 'Look at the spread. A balanced set of 8 to 12 KPIs stops one area dominating.'),
+});
+
+function gameAct(code, items, buttons, key, onDone) {
+  const color = colorOf(code);
+  const box = h('div', { class: 'game' });
+  let i = 0, score = 0, answers = {};
+  const prev = mine[key];
+  const finish = () => {
+    box.replaceChildren(h('div', { class: 'score' }, score + ' / ' + items.length), h('p', null, score === items.length ? 'Perfect!' : score >= items.length * 0.75 ? 'Well done.' : 'Good try. Review the ones you missed below.'));
+    box.append(h('div', { style: { textAlign: 'left' } }, items.map((it) => {
+      const ok = answers[it.id] === it.ans; const lbl = buttons.find((b) => b.id === it.ans).label;
+      return h('div', { class: 'small', style: { padding: '4px 0', borderBottom: '1px solid var(--line)' } }, h('span', { class: ok ? 'ok' : 'bad' }, ok ? '✓ ' : '✗ '), it.text + ' → ', h('b', null, lbl),
+        resBox(() => { if (!online) return null; const pc = pollCounts(key + '_' + it.id); return pc.n ? h('span', { class: 'muted' }, ' · class ' + Math.round(((pc.c[it.ans] || 0) / pc.n) * 100) + '% right') : null; }));
+    })));
+    if (onDone) box.append(onDone(score));
+  };
+  const step = () => {
+    if (i >= items.length) {
+      saveMine(key, { score, answers }); api('vote', { poll: key + '_score', choice: 's' + score }); finish(); return;
+    }
+    const it = items[i];
+    box.replaceChildren(h('div', { class: 'prog' }, h('i', { style: { width: (i / items.length) * 100 + '%' } })), h('div', { class: 'small muted', style: { marginTop: '6px' } }, (i + 1) + ' of ' + items.length + ' · score ' + score),
+      h('div', { class: 'item' }, it.text),
+      h('div', { class: 'big2' }, buttons.map((b) => h('button', { style: { background: b.color }, onclick: () => {
+        answers[it.id] = b.id; const ok = b.id === it.ans; if (ok) score++;
+        api('vote', { poll: key + '_' + it.id, choice: b.id });
+        toast(ok ? '✓ Correct' : '✗ It is ' + buttons.find((x) => x.id === it.ans).label.toLowerCase()); i++; setTimeout(step, 450);
+      } }, b.label))));
+  };
+  if (prev) { score = prev.score; answers = prev.answers; finish(); } else box.append(h('button', { class: 'btn', style: { '--c': color }, onclick: step }, 'Start the game'));
+  return box;
+}
+A['2C'] = () => h('div', null, h('p', null, 'Leading indicators warn you early, while you can still act. Lagging indicators tell you the final result. Sort 12 indicators as fast as you can.'),
+  gameAct('2C', C.leadlag, [{ id: 'lead', label: 'Leading', color: '#0E7C7B' }, { id: 'lag', label: 'Lagging', color: '#6B4E9B' }], 'll', () => h('div', { class: 'note', style: { textAlign: 'left' } }, 'Most leading indicators sit with you: your attendance register and internal marks. Watch them weekly.')));
+
+function postAct(code, wallId, prompt, placeholder, suggestions, mineKey) {
+  const color = colorOf(code);
+  const box = h('div');
+  box.append(h('p', null, prompt));
+  const ta = h('textarea', { placeholder, maxlength: 300 });
+  if (suggestions) box.append(h('div', { class: 'chips' }, suggestions.map((s) => h('button', { class: 'chip', onclick: () => { ta.value = s; } }, s))));
+  box.append(ta, h('div', { class: 'row', style: { marginTop: '8px' } }, h('button', { class: 'btn', style: { '--c': color }, onclick: async () => {
+    const t = ta.value.trim(); if (!t) return toast('Write something first');
+    saveMine(mineKey, [].concat(mine[mineKey] || [], t)); ta.value = ''; await api('post', { wall: wallId, text: t }); toast('Posted');
+  } }, 'Post')));
+  box.append(h('h3', { style: { marginTop: '14px' } }, 'From the room'), wallBox(wallId, mineKey, 40));
+  return box;
+}
+A['2D'] = () => postAct('2D', 'vanity', 'Vanity metrics look good but drive no decision. Which one have you seen in your own institution? (No names of people, please.)', 'e.g. Number of MoUs signed, most never used', ['Number of MoUs signed', 'Total website hits', 'Number of workshops conducted', 'Number of books in the library'], 'vanity');
+
+// 3A five-second test
+A['3A'] = () => {
+  const color = colorOf('3A');
+  const box = h('div');
+  const prev = mine.five || {};
+  const T = C.fiveTable, K = C.fiveChart;
+  const tableView = () => h('div', null, h('div', { class: 'small', style: { fontWeight: 700, marginBottom: '6px' } }, T.caption),
+    h('table', { class: 'dense' }, h('tr', null, T.cols.map((c) => h('th', null, c))), T.rows.map((r) => h('tr', null, r.map((c) => h('td', null, c))))));
+  const chartView = () => {
+    const w = 320, rowH = 30, max = 100; const rows = K.rows.slice().sort((a, b) => b[1] - a[1]);
+    const svg = ['<svg viewBox="0 0 ' + w + ' ' + (rows.length * rowH + 20) + '" width="100%" style="max-width:520px" role="img" aria-label="' + K.caption + '">'];
+    rows.forEach((r, i) => {
+      const y = i * rowH + 4, bw = (r[1] / max) * (w - 150), red = r[1] < K.target;
+      svg.push('<text x="128" y="' + (y + 17) + '" font-size="11" text-anchor="end" fill="#1C2430">' + r[0] + '</text><rect x="134" y="' + (y + 4) + '" width="' + bw + '" height="18" rx="3" fill="' + (red ? '#C8553D' : '#b8c4cf') + '"/><text x="' + (138 + bw) + '" y="' + (y + 17) + '" font-size="11" font-weight="700" fill="' + (red ? '#C8553D' : '#5d6878') + '">' + r[1] + '%</text>');
+    });
+    const tx = 134 + (K.target / max) * (w - 150);
+    svg.push('<line x1="' + tx + '" x2="' + tx + '" y1="0" y2="' + (rows.length * rowH + 6) + '" stroke="#14213D" stroke-dasharray="3 3"/><text x="' + tx + '" y="' + (rows.length * rowH + 18) + '" font-size="10" text-anchor="middle" fill="#14213D">target ' + K.target + '%</text></svg>');
+    return h('div', null, h('div', { class: 'small', style: { fontWeight: 700, marginBottom: '6px' } }, K.caption), h('div', { html: svg.join('') }));
+  };
+  function round(name, view, cfg, next) {
+    let left = 5;
+    const cnt = h('div', { class: 'count' }, left);
+    const fb = h('div', { class: 'flashbox' }, cnt, view());
+    box.replaceChildren(h('p', { class: 'small muted' }, 'Round ' + (name === 'table' ? '1: the spreadsheet' : '2: the dashboard tile') + '. Look carefully…'), fb);
+    const iv = setInterval(() => {
+      left--; cnt.textContent = left;
+      if (left <= 0) {
+        clearInterval(iv);
+        box.replaceChildren(h('p', null, h('b', null, 'Time is up. Which course has the lowest pass rate?')), ...cfg.options.map((o) => h('button', { class: 'opt', onclick: () => {
+          const right = o === cfg.ans; prev[name] = right ? 'right' : 'wrong'; saveMine('five', prev);
+          api('vote', { poll: 'five_' + name, choice: prev[name] }); toast(right ? '✓ Correct' : '✗ It was ' + cfg.ans); next();
+        } }, o)));
+      }
+    }, 1000);
+  }
+  const results = () => {
+    box.replaceChildren(
+      h('div', { class: 'grid2' },
+        h('div', { class: 'card', style: { margin: 0 } }, h('div', { class: 'small muted' }, 'Round 1: spreadsheet'), h('div', { class: prev.table === 'right' ? 'ok' : 'bad' }, prev.table === 'right' ? '✓ You got it' : '✗ Missed it (Cost Accounting, 61%)')),
+        h('div', { class: 'card', style: { margin: 0 } }, h('div', { class: 'small muted' }, 'Round 2: dashboard tile'), h('div', { class: prev.chart === 'right' ? 'ok' : 'bad' }, prev.chart === 'right' ? '✓ You got it' : '✗ Missed it (Business Statistics II)'))),
+      resBox(() => {
+        if (!online) return liveNote();
+        const a = pollCounts('five_table'), b = pollCounts('five_chart');
+        const pct = (p) => (p.n ? Math.round(((p.c.right || 0) / p.n) * 100) : 0);
+        return [h('h3', { style: { marginTop: '14px' } }, 'The room: % who spotted the weakest course in 5 seconds'),
+          bars([{ id: 't', label: 'Spreadsheet of numbers', color: '#b8c4cf' }, { id: 'c', label: 'Sorted bar, one colour for the problem', color: '#E9A23B' }], { t: pct(a), c: pct(b) }, 100, null, color)];
+      }),
+      h('div', { class: 'note' }, 'Same question, same five seconds. Sorting, a target line and colour only where it matters make the problem jump out. That is the five-second rule.'));
+  };
+  if (prev.table && prev.chart) results();
+  else box.append(h('p', null, 'You get five seconds to look at some results. Then answer one question. Two rounds. Ready?'), h('button', { class: 'btn', style: { '--c': color }, onclick: () => round('table', tableView, T, () => setTimeout(() => round('chart', chartView, K, results), 700)) }, 'Start round 1'));
+  return box;
+};
+
+// 3B chart chooser
+const ICONS = {
+  line: '<polyline points="4,34 18,24 30,28 44,12 60,8" fill="none" stroke="#0E7C7B" stroke-width="3"/>',
+  bar: '<rect x="4" y="4" width="54" height="7" fill="#3D8EB9"/><rect x="4" y="15" width="42" height="7" fill="#3D8EB9"/><rect x="4" y="26" width="30" height="7" fill="#3D8EB9"/>',
+  big: '<text x="32" y="26" font-size="20" font-weight="800" text-anchor="middle" fill="#0E7C7B">78%</text><text x="32" y="37" font-size="8" text-anchor="middle" fill="#5d6878">target 80%</text>',
+  hist: '<rect x="6" y="28" width="9" height="8" fill="#6B4E9B"/><rect x="16" y="18" width="9" height="18" fill="#6B4E9B"/><rect x="26" y="6" width="9" height="30" fill="#6B4E9B"/><rect x="36" y="14" width="9" height="22" fill="#6B4E9B"/><rect x="46" y="26" width="9" height="10" fill="#6B4E9B"/>',
+  scatter: '<circle cx="10" cy="30" r="2.5" fill="#C8553D"/><circle cx="18" cy="26" r="2.5" fill="#C8553D"/><circle cx="26" cy="27" r="2.5" fill="#C8553D"/><circle cx="34" cy="18" r="2.5" fill="#C8553D"/><circle cx="42" cy="16" r="2.5" fill="#C8553D"/><circle cx="50" cy="9" r="2.5" fill="#C8553D"/><circle cx="56" cy="12" r="2.5" fill="#C8553D"/>',
+  stack: '<rect x="8" y="4" width="10" height="14" fill="#0E7C7B"/><rect x="8" y="18" width="10" height="18" fill="#E9A23B"/><rect x="26" y="4" width="10" height="20" fill="#0E7C7B"/><rect x="26" y="24" width="10" height="12" fill="#E9A23B"/><rect x="44" y="4" width="10" height="9" fill="#0E7C7B"/><rect x="44" y="13" width="10" height="23" fill="#E9A23B"/>',
+  pie3d: '<ellipse cx="32" cy="24" rx="24" ry="9" fill="#a33"/><ellipse cx="32" cy="20" rx="24" ry="9" fill="#E9A23B"/><path d="M32 20 L56 20 A24 9 0 0 0 40 11 Z" fill="#3D8EB9"/>',
+};
+const icon = (id) => '<svg viewBox="0 0 64 40" aria-hidden="true">' + ICONS[id] + '</svg>';
+A['3B'] = () => {
+  const color = colorOf('3B');
+  const box = h('div');
+  let prev = mine.charts || null;
+  const qs = C.chartQs; let i = 0, score = 0, ans = {};
+  const done = () => {
+    box.replaceChildren(h('div', { class: 'game' }, h('div', { class: 'score', style: { '--c': color } }, score + ' / ' + qs.length)));
+    box.append(...qs.map((q) => h('div', { class: 'small', style: { padding: '5px 0', borderBottom: '1px solid var(--line)' } },
+      h('span', { class: ans[q.id] === q.ans ? 'ok' : 'bad' }, ans[q.id] === q.ans ? '✓ ' : '✗ '), q.q, ' ', h('b', null, '→ ' + C.charts.find((c) => c.id === q.ans).label),
+      resBox(() => { if (!online) return null; const pc = pollCounts('cc_' + q.id); return pc.n ? h('span', { class: 'muted' }, ' · class ' + Math.round(((pc.c[q.ans] || 0) / pc.n) * 100) + '% right') : null; }))));
+    box.append(h('div', { class: 'note' }, 'Nobody should ever pick the 3-D pie. Sorted bars almost always communicate better.'));
+  };
+  const step = () => {
+    if (i >= qs.length) { prev = { score, ans }; saveMine('charts', prev); api('vote', { poll: 'cc_score', choice: 's' + score }); return done(); }
+    const q = qs[i]; let locked = false;
+    const grid = h('div', { class: 'chartopts' });
+    for (const c of C.charts) grid.append(h('button', { html: icon(c.id) + '<span>' + c.label + '</span>', onclick: (e) => {
+      if (locked) return; locked = true; ans[q.id] = c.id; const ok = c.id === q.ans; if (ok) score++;
+      api('vote', { poll: 'cc_' + q.id, choice: c.id });
+      e.currentTarget.classList.add(ok ? 'right' : 'wrong');
+      [...grid.children][C.charts.findIndex((x) => x.id === q.ans)].classList.add('right');
+      fb.replaceChildren(h('div', { class: 'note' }, h('span', { class: ok ? 'ok' : 'bad' }, ok ? 'Correct. ' : 'Not quite. '), q.why), h('button', { class: 'btn', style: { '--c': color }, onclick: () => { i++; step(); } }, i + 1 < qs.length ? 'Next question' : 'See my score'));
+    } }));
+    const fb = h('div');
+    box.replaceChildren(h('div', { class: 'prog' }, h('i', { style: { width: (i / qs.length) * 100 + '%', background: color } })), h('div', { class: 'small muted', style: { marginTop: '6px' } }, 'Question ' + (i + 1) + ' of ' + qs.length), h('h3', { style: { marginTop: '8px' } }, q.q), grid, fb);
+  };
+  if (prev) { score = prev.score; ans = prev.ans; done(); } else box.append(h('p', null, 'Six questions a college asks of its data. Pick the chart that answers each one best.'), h('button', { class: 'btn', style: { '--c': color }, onclick: step }, 'Start'));
+  return box;
+};
+
+A['3C'] = () => pollAct('3C', 'tile', C.tiles.map((t) => ({ id: t.id, label: t.label })), {
+  intro: h('div', null, h('p', null, 'While the live demo runs, open the dashboard on your own screen if you like. Then vote: which tile would you act on first, and why?'),
+    h('a', { class: 'btn ghost', href: 'https://www.sanjayfuloria.tech/institutional-kpi-dashboard/', target: '_blank', rel: 'noopener', style: { margin: '4px 0 10px' } }, 'Open the KPI dashboard demo ↗')),
+  after: h('div', { class: 'note' }, 'Tell us why in the Meet chat. There is no single right answer: leading indicators (attendance) give you time to act; lagging ones (retention) tell you if it worked.'),
+});
+
+// 4A story builder
+A['4A'] = () => {
+  const color = colorOf('4A');
+  const st = Object.assign({ aud: 'parents', story: 'retention' }, ls.get('storyDraft', {}));
+  const box = h('div');
+  box.append(h('p', null, 'Data without a story is ignored; a story without data is not trusted. Build a three-sentence message for one stakeholder.'));
+  const audChips = h('div', { class: 'chips' }), stChips = h('div', { class: 'chips' });
+  const ctx = h('textarea'), ins = h('textarea'), act = h('textarea');
+  const tip = h('div', { class: 'note' }), msg = h('div', { class: 'msg' });
+  const fill = (force) => { const s = C.stories.find((x) => x.id === st.story); if (force || !st.c) { st.c = s.context; st.i = s.insight; st.a = s.action; } ctx.value = st.c; ins.value = st.i; act.value = st.a; };
+  const drawChips = () => {
+    audChips.replaceChildren(...C.audiences.map((a) => h('button', { class: 'chip' + (st.aud === a.id ? ' sel' : ''), style: { '--c': color }, onclick: () => { st.aud = a.id; drawChips(); upd(); } }, a.label)));
+    stChips.replaceChildren(...C.stories.map((s) => h('button', { class: 'chip' + (st.story === s.id ? ' sel' : ''), style: { '--c': color }, onclick: () => { st.story = s.id; drawChips(); fill(true); upd(); } }, s.label)));
+  };
+  [ctx, ins, act].forEach((el, k) => el.addEventListener('input', () => { st[['c', 'i', 'a'][k]] = el.value; upd(); }));
+  function upd() {
+    ls.set('storyDraft', st);
+    const a = C.audiences.find((x) => x.id === st.aud);
+    tip.replaceChildren(h('b', null, 'Tip for ' + a.label + ': '), a.tip);
+    msg.replaceChildren(h('div', { class: 'to' }, 'To: ' + a.label), h('p', { style: { margin: '6px 0 0' } }, [st.c, st.i, st.a].filter(Boolean).join(' ')));
+  }
+  box.append(h('label', null, 'Who is it for?'), audChips, h('label', null, 'Which finding?'), stChips, tip,
+    h('label', null, '1. Context'), ctx, h('label', null, '2. Insight'), ins, h('label', null, '3. Action (with an owner and a review date)'), act,
+    h('label', null, 'Preview'), msg,
+    h('div', { class: 'row', style: { marginTop: '10px' } }, h('button', { class: 'btn', style: { '--c': color }, onclick: async () => {
+      const a = C.audiences.find((x) => x.id === st.aud); const t = 'To ' + a.label + ': ' + [st.c, st.i, st.a].join(' ');
+      saveMine('story', t); await api('post', { wall: 'story', text: t }); toast('Shared with the room');
+    } }, 'Share with the room'), h('button', { class: 'btn ghost', onclick: () => { fill(true); upd(); } }, 'Reset text')),
+    h('h3', { style: { marginTop: '16px' } }, 'Stories from the room'), wallBox('story', 'story', 12));
+  drawChips(); fill(false); upd();
+  return box;
+};
+
+A['4B'] = () => h('div', null, h('p', null, 'Responsible use of institutional data. Is each of these OK, or not OK?'),
+  sortAct('4B', C.ethics, [{ id: 'ok', label: '👍 OK', color: '#5B9A4A' }, { id: 'no', label: '✋ Not OK', color: '#C8553D' }], 'eth_'),
+  h('div', { class: 'note' }, 'Guiding ideas: collect only what you need, tell students why, give access by role, and use flags to support, never to penalise. Check your institution\'s policy under the Digital Personal Data Protection Act, 2023.'));
+
+// 5A group workspace
+A['5A'] = () => {
+  const color = colorOf('5A');
+  const blankK = () => ({ name: '', type: 'lead', def: '', source: '', target: '', owner: '', vis: 'big' });
+  const g = Object.assign({ group: '', members: '', decision: '', dtype: C.dashTypes[1], kpis: [blankK(), blankK(), blankK()], share: [], freq: 'monthly', action: '' }, ls.get('groupDraft', {}));
+  const box = h('div');
+  box.append(h('div', { class: 'note' }, h('b', null, '15 minutes, breakout rooms of 4-5. '), 'One person per group (the scribe) fills this in while sharing their screen; the others contribute. Post it when done. Your work is saved on this device as you type.'));
+  const save = () => { ls.set('groupDraft', g); preview(); };
+  const inp = (obj, k, attrs) => { const el = h(attrs && attrs.tag || 'input', Object.assign({}, attrs, { tag: null })); el.value = obj[k] || ''; el.addEventListener('input', () => { obj[k] = el.value; save(); }); return el; };
+  const sel = (obj, k, arr) => { const el = h('select', null, arr.map((x) => typeof x === 'string' ? h('option', { value: x }, x) : h('option', { value: x.id }, x.label))); el.value = obj[k]; el.addEventListener('change', () => { obj[k] = el.value; save(); }); return el; };
+  box.append(h('div', { class: 'grid2' }, h('div', null, h('label', null, 'Group / room number'), inp(g, 'group', { placeholder: 'e.g. Room 3' })), h('div', null, h('label', null, 'Members (first names)'), inp(g, 'members', { placeholder: 'e.g. Anita, Ravi, Joseph, Meena' }))));
+  box.append(h('h3', { style: { marginTop: '14px' } }, h('span', { class: 'code', style: { '--c': color } }, '1'), 'Pick one decision'));
+  const dec = inp(g, 'decision', { placeholder: 'e.g. Which students need mentoring this semester?' });
+  box.append(h('div', { class: 'chips' }, C.decisions.map((d) => h('button', { class: 'chip', onclick: () => { g.decision = d; dec.value = d; save(); } }, d))), dec);
+  box.append(h('h3', { style: { marginTop: '14px' } }, h('span', { class: 'code', style: { '--c': color } }, '2'), 'Choose 3 KPIs (at least one leading)'));
+  g.kpis.forEach((k, n) => box.append(h('div', { class: 'kpirow' }, h('h4', null, 'KPI ' + (n + 1)),
+    h('div', { class: 'grid2' }, h('div', null, h('label', null, 'Name'), inp(k, 'name', { placeholder: n === 0 ? 'e.g. Week-6 attendance below 75%' : '' })), h('div', null, h('label', null, 'Leading or lagging?'), sel(k, 'type', [{ id: 'lead', label: 'Leading (early warning)' }, { id: 'lag', label: 'Lagging (final result)' }]))),
+    h('label', null, 'Definition / formula'), inp(k, 'def', { placeholder: n === 0 ? 'e.g. % of Sem-1 students with attendance below 75% by week 6' : '' }),
+    h('div', { class: 'grid2' }, h('div', null, h('label', null, 'Data source'), inp(k, 'source', { placeholder: 'e.g. attendance app' })), h('div', null, h('label', null, 'Target'), inp(k, 'target', { placeholder: 'e.g. below 10%' }))),
+    h('div', { class: 'grid2' }, h('div', null, h('label', null, 'Owner'), inp(k, 'owner', { placeholder: 'e.g. Class mentor' })), h('div', null, h('label', null, 'Show it on the dashboard as'), sel(k, 'vis', C.visuals))))));
+  box.append(h('h3', { style: { marginTop: '14px' } }, h('span', { class: 'code', style: { '--c': color } }, '3'), 'Sketch the dashboard'), h('label', null, 'What kind of dashboard is it?'), sel(g, 'dtype', C.dashTypes));
+  const mock = h('div'); box.append(mock);
+  box.append(h('h3', { style: { marginTop: '14px' } }, h('span', { class: 'code', style: { '--c': color } }, '4'), 'Plan engagement'));
+  const shareChips = h('div', { class: 'chips' });
+  const drawShare = () => shareChips.replaceChildren(...C.stakeholders.map((s) => h('button', { class: 'chip' + (g.share.includes(s) ? ' sel' : ''), style: { '--c': color }, onclick: () => { g.share = g.share.includes(s) ? g.share.filter((x) => x !== s) : g.share.concat(s); drawShare(); save(); } }, s)));
+  drawShare();
+  box.append(h('label', null, 'Who will see it?'), shareChips, h('label', null, 'How often?'), sel(g, 'freq', ['weekly', 'fortnightly', 'monthly', 'each semester']),
+    h('label', null, 'What action follows, and how will you close the loop?'), inp(g, 'action', { tag: 'textarea', placeholder: 'e.g. Mentors call flagged students within 3 days; HoD reviews the list monthly; we report retention back to faculty in June.' }));
+  const checks = h('div', { class: 'checks' });
+  const postBtn = h('button', { class: 'btn', style: { '--c': color } }, 'Post our dashboard to the gallery');
+  box.append(h('h3', { style: { marginTop: '14px' } }, 'Checklist'), checks, h('div', { class: 'row' }, postBtn, h('button', { class: 'btn ghost', onclick: () => window.print() }, 'Print / save as PDF')));
+  postBtn.onclick = async () => {
+    if (!g.decision || !g.kpis.some((k) => k.name)) return toast('Add a decision and at least one KPI');
+    saveMine('group', JSON.parse(JSON.stringify(g)));
+    const ok = await api('group', { data: g });
+    toast(ok ? 'Posted to the gallery (you can update it any time)' : 'Saved on this device (offline)');
+  };
+  function tileFor(k, n) {
+    const v = k.vis, nm = k.name || 'KPI ' + (n + 1);
+    let body;
+    if (v === 'big') body = h('div', null, h('div', { class: 'tv' }, k.target ? '··' : '—'), h('div', { class: 'small muted' }, 'target ' + (k.target || '?')));
+    else if (v === 'line') body = h('div', { html: '<svg viewBox="0 0 100 40" width="100%" height="50"><polyline points="2,32 20,28 38,30 56,20 74,16 98,8" fill="none" stroke="#0E7C7B" stroke-width="2.5"/><line x1="0" x2="100" y1="10" y2="10" stroke="#bbb" stroke-dasharray="3 3"/></svg>' });
+    else if (v === 'bar') body = h('div', { html: '<svg viewBox="0 0 100 40" width="100%" height="50"><rect x="0" y="2" width="92" height="7" fill="#b8c4cf"/><rect x="0" y="12" width="80" height="7" fill="#b8c4cf"/><rect x="0" y="22" width="70" height="7" fill="#b8c4cf"/><rect x="0" y="32" width="44" height="7" fill="#C8553D"/></svg>' });
+    else if (v === 'bullet') body = h('div', { html: '<svg viewBox="0 0 100 30" width="100%" height="40"><rect x="0" y="8" width="100" height="14" fill="#e8eef3"/><rect x="0" y="11" width="68" height="8" fill="#0E7C7B"/><line x1="82" x2="82" y1="4" y2="26" stroke="#14213D" stroke-width="2"/></svg>' });
+    else body = h('div', { class: 'small' }, '⚠ Student A · ⚠ Student B · ⚠ Student C');
+    return h('div', { class: 'tile' }, h('span', { class: 'tag' + (k.type === 'lead' ? ' lead' : '') }, k.type === 'lead' ? 'LEADING' : 'LAGGING'), h('div', { class: 'tn' }, nm), body, h('div', { class: 'small muted' }, (k.owner ? 'Owner: ' + k.owner : '') + (k.source ? ' · ' + k.source : '')));
+  }
+  function preview() {
+    mock.replaceChildren(h('div', { class: 'mock' }, h('div', { class: 'mh' }, h('span', null, g.dtype), h('span', null, 'As of: today · ' + (g.group || 'Our group'))), h('div', { class: 'q' }, g.decision || 'Our decision question'), h('div', { class: 'tiles' }, g.kpis.map(tileFor)),
+      h('div', { class: 'mh', style: { marginTop: '8px', marginBottom: 0 } }, h('span', null, 'Shared with: ' + (g.share.join(', ') || '…')), h('span', null, g.freq))));
+    const c = [
+      ['One decision chosen', !!g.decision.trim()],
+      ['3 KPIs named', g.kpis.every((k) => k.name.trim())],
+      ['At least one leading indicator', g.kpis.some((k) => k.name && k.type === 'lead')],
+      ['Every KPI has a target and an owner', g.kpis.every((k) => k.target.trim() && k.owner.trim())],
+      ['Audience and frequency chosen', g.share.length > 0],
+      ['Action and review planned', g.action.trim().length > 10],
+    ];
+    checks.replaceChildren(...c.map(([t, ok]) => h('div', { class: ok ? 'done' : '' }, t)));
+  }
+  preview();
+  return box;
+};
+
+A['5B'] = () => {
+  const box = h('div');
+  const list = h('div', { class: 'gal' });
+  const status = h('p', { class: 'small muted' }, 'Loading…');
+  async function load() {
+    if (!box.isConnected && box.dataset.loaded) return;
+    try {
+      const r = await fetch(BASE + 'api/groups', { cache: 'no-store' }); const d = await r.json(); box.dataset.loaded = 1;
+      status.textContent = d.groups.length + ' group dashboard' + (d.groups.length === 1 ? '' : 's') + ' posted. Refreshes every 15 seconds.';
+      list.replaceChildren(...d.groups.sort((a, b) => b.ts - a.ts).map((x) => gcard(x.data)));
+    } catch (e) {
+      status.textContent = 'The gallery needs the live connection.';
+      if (mine.group) list.replaceChildren(gcard(mine.group));
+    }
+  }
+  box.append(h('p', null, 'See what other groups designed. Borrow ideas freely.'), status, list, h('button', { class: 'btn ghost', onclick: load }, 'Refresh now'));
+  load(); const iv = setInterval(() => { if (!box.isConnected) return clearInterval(iv); if (!document.hidden) load(); }, 15000);
+  return box;
+};
+function gcard(g) {
+  return h('div', { class: 'gcard' }, h('div', { class: 'small muted' }, (g.group || 'Group') + (g.members ? ' · ' + g.members : '')), h('h4', null, g.decision || ''),
+    h('ul', null, (g.kpis || []).filter((k) => k.name).map((k) => h('li', null, h('b', null, k.name), ' ', h('span', { class: 'muted' }, '(' + (k.type === 'lead' ? 'leading' : 'lagging') + (k.target ? ', target ' + k.target : '') + (k.owner ? ', owner ' + k.owner : '') + ')')))),
+    h('div', { class: 'small' }, h('b', null, 'Who sees it: '), (g.share || []).join(', ') + ' · ' + (g.freq || '')), g.action ? h('div', { class: 'small' }, h('b', null, 'Action: '), g.action) : null);
+}
+
+A['6A'] = () => postAct('6A', 'pledge', 'Look at the 30-60-90 day plan. What is the ONE thing you will do in the next 30 days? Write it down and make it public.', 'In the next 30 days I will…', C.pledges, 'pledge');
+
+A['6B'] = () => {
+  const color = colorOf('6B');
+  const box = h('div');
+  const prev = mine.quiz;
+  const board = () => resBox(() => {
+    if (!online || !S) return liveNote();
+    const q = S.quiz;
+    return [h('div', { class: 'small muted' }, q.n + ' completed · class average ' + q.avg.toFixed(1) + ' / 5'), h('h3', { style: { marginTop: '10px' } }, 'Leaderboard (score, then speed)'),
+      h('table', { class: 'board' }, q.top.map((x, i) => h('tr', null, h('td', null, ['🥇', '🥈', '🥉'][i] || i + 1), h('td', null, x.name), h('td', null, x.score + '/5'), h('td', { class: 'muted' }, Math.round(x.ms / 1000) + 's'))))];
+  });
+  const done = (p) => box.replaceChildren(h('div', { class: 'game' }, h('div', { class: 'score', style: { '--c': color } }, p.score + ' / 5'), h('p', null, p.score === 5 ? 'Full marks!' : 'Thanks for taking the quiz.')), board());
+  if (prev) { done(prev); return box; }
+  let i = 0, score = 0, t0 = 0;
+  const step = () => {
+    if (i >= C.quiz.length) { const p = { score, ms: Date.now() - t0 }; saveMine('quiz', p); api('quiz', p); return done(p); }
+    const q = C.quiz[i]; let locked = false; const fb = h('div');
+    const opts = q.o.map((o, k) => h('button', { class: 'opt', onclick: (e) => {
+      if (locked) return; locked = true; const ok = k === q.a; if (ok) score++;
+      e.currentTarget.classList.add(ok ? 'right' : 'wrong'); opts[q.a].classList.add('right');
+      fb.replaceChildren(h('div', { class: 'note' }, q.why), h('button', { class: 'btn', style: { '--c': color }, onclick: () => { i++; step(); } }, i + 1 < C.quiz.length ? 'Next' : 'Finish'));
+    } }, h('b', null, 'ABCD'[k] + '. '), o));
+    box.replaceChildren(h('div', { class: 'prog' }, h('i', { style: { width: (i / 5) * 100 + '%', background: color } })), h('div', { class: 'small muted', style: { marginTop: '6px' } }, 'Question ' + (i + 1) + ' of 5'), h('h3', { style: { marginTop: '8px' } }, q.q), ...opts, fb);
+  };
+  box.append(h('p', null, 'Five questions on today\'s session. One attempt. Score and speed decide the leaderboard.'), h('button', { class: 'btn', style: { '--c': color }, onclick: () => { t0 = Date.now(); step(); } }, 'Start the quiz'));
+  return box;
+};
+
+function cloud(items) {
+  const f = {};
+  for (const x of items) { const w = x.text.toLowerCase().replace(/[^\p{L}\p{N}\- ]/gu, '').trim().split(/\s+/)[0]; if (w) f[w] = (f[w] || 0) + 1; }
+  const arr = Object.entries(f).sort((a, b) => b[1] - a[1]).slice(0, 50); const max = Math.max(1, ...arr.map((x) => x[1]));
+  const cols = ['#0E7C7B', '#3D8EB9', '#E9A23B', '#6B4E9B', '#C8553D', '#5B9A4A'];
+  return h('div', { class: 'cloud' }, arr.map(([w, n], i) => h('span', { style: { fontSize: (0.9 + (n / max) * 1.9) + 'rem', color: cols[i % cols.length] } }, w)));
+}
+A['6C'] = () => {
+  const color = colorOf('6C');
+  const box = h('div');
+  const stars = h('div', { class: 'stars' });
+  const drawStars = () => stars.replaceChildren(...[1, 2, 3, 4, 5].map((n) => h('button', { 'aria-label': n + ' stars', class: (mine.rating || 0) >= n ? 'on' : '', onclick: () => { saveMine('rating', n); drawStars(); api('vote', { poll: 'rating', choice: 'r' + n }); toast('Thank you'); } }, '★')));
+  drawStars();
+  const inp = h('input', { placeholder: 'One word, e.g. practical', maxlength: 30 });
+  box.append(h('p', null, 'How useful was this session for your work?'), stars,
+    h('label', null, 'Describe the session in ONE word'), h('div', { class: 'row' }, h('div', { style: { flex: 1 } }, inp), h('button', { class: 'btn', style: { '--c': color }, onclick: async () => {
+      const w = inp.value.trim().split(/\s+/)[0]; if (!w) return; saveMine('word', [].concat(mine.word || [], w)); inp.value = ''; await api('post', { wall: 'word', text: w }); toast('Added to the word cloud');
+    } }, 'Add')),
+    resBox(() => (online ? [h('h3', { style: { marginTop: '14px' } }, 'The room in one word'), cloud(wallItems('word'))] : liveNote())));
+  return box;
+};
+
+// ---------- views ----------
+let curView = 'home';
+function actCard(code) {
+  const a = C.acts[code]; const color = colorOf(code);
+  return h('section', { class: 'card act', id: 'act-' + code, style: { '--c': color } },
+    h('div', { class: 'acthead' }, h('span', { class: 'code' }, code), h('h3', null, a.title), h('span', { class: 'slide' }, 'Slide ' + a.slide)), A[code]());
+}
+function viewHome() {
+  return h('div', null,
+    h('div', { class: 'hero' }, h('div', { class: 'wrap' }, h('h1', null, 'Welcome' + (me ? ', ' + me.name : '') + '!'), h('p', null, 'Keep this page open during the session. When a slide shows a code like ', h('b', null, '2B'), ', tap that section below. The yellow bar at the top also tells you where we are.'),
+      h('p', { class: 'small' }, 'Prof. (Dr.) Sanjay Fuloria · IBS Hyderabad & CDOE, IFHE Hyderabad'))),
+    h('div', { class: 'wrap' }, h('div', { class: 'secgrid' }, C.sections.map((s) => h('a', { class: 'seccard', href: '#s' + s.n, style: { '--c': s.color } }, h('div', { class: 'n' }, 'Section ' + s.n + ' · slides ' + s.slides), h('h3', null, s.name), h('ul', null, s.acts.map((c) => h('li', null, h('b', null, c), C.acts[c].title)))))),
+      h('a', { class: 'seccard', href: '#notes', style: { '--c': '#14213D', display: 'block', marginBottom: '20px' } }, h('div', { class: 'n' }, 'After the session'), h('h3', null, 'My notes'), h('div', { class: 'small muted' }, 'Everything you created today, on one printable page.'))));
+}
+function viewSection(n) {
+  const s = C.sections.find((x) => x.n === n);
+  return h('div', { class: 'wrap', style: { '--c': s.color } }, h('div', { class: 'secthead' }, h('div', { class: 'num' }, 'Section ' + n + ' · slides ' + s.slides), h('h2', null, s.name)), s.acts.map(actCard),
+    h('div', { class: 'row', style: { justifyContent: 'space-between', margin: '10px 0 20px' } }, n > 1 ? h('a', { class: 'btn ghost', href: '#s' + (n - 1) }, '← Section ' + (n - 1)) : h('span'), n < 6 ? h('a', { class: 'btn', href: '#s' + (n + 1), style: { '--c': s.color } }, 'Section ' + (n + 1) + ' →') : h('a', { class: 'btn', href: '#notes', style: { '--c': '#14213D' } }, 'My notes →')));
+}
+function viewNotes() {
+  const L = (t, v) => v ? h('div', { class: 'card' }, h('h3', null, t), typeof v === 'string' ? h('p', null, v) : v) : null;
+  const dec = mine.poll_decision ? C.decision.find((d) => d.id === mine.poll_decision) : null;
+  const g = mine.group || ls.get('groupDraft', null);
+  return h('div', { class: 'wrap' }, h('div', { class: 'secthead' }, h('div', { class: 'num', style: { '--c': '#14213D' } }, 'Take-away'), h('h2', null, 'My notes from the session'),
+    h('p', { class: 'muted' }, (me ? me.name + (me.disc ? ' · ' + me.disc : '') + (me.state ? ' · ' + me.state : '') + ' · ' : '') + 'Data-Informed Decision-Making, UGC MMTTC GURU DAKSHTA FIP')),
+    L('How my department decided last time', dec && dec.label + ': ' + dec.desc),
+    L('My SMART KPI', mine.kpi),
+    L('Leading vs lagging game', mine.ll && mine.ll.score + ' / 12'),
+    L('Vanity metrics I named', mine.vanity && mine.vanity.join('; ')),
+    L('Five-second test', mine.five && mine.five.table && ('Spreadsheet: ' + mine.five.table + ' · Dashboard: ' + mine.five.chart)),
+    L('Chart chooser', mine.charts && mine.charts.score + ' / 6'),
+    L('My stakeholder story', mine.story),
+    L('Our group dashboard', g && g.decision ? gcard(g) : null),
+    L('My 30-day pledge', mine.pledge && mine.pledge.join('; ')),
+    L('Quiz', mine.quiz && mine.quiz.score + ' / 5'),
+    h('div', { class: 'card' }, h('h3', null, 'Five takeaways'), h('ol', null, ['Start with the decision, not the data', 'Fewer, better KPIs, each with a target and an owner', 'Watch leading indicators; you control most of them', 'Design dashboards for a five-second read, for a specific audience', 'Engage stakeholders: share early, tell the story, close the loop'].map((t) => h('li', null, t)))),
+    h('div', { class: 'row noprint', style: { margin: '10px 0 24px' } }, h('button', { class: 'btn', onclick: () => window.print() }, 'Print / save as PDF')));
+}
+function viewJoin() {
+  const name = h('input', { placeholder: 'e.g. Priya', maxlength: 30, autocomplete: 'given-name' });
+  const disc = h('select', null, h('option', { value: '' }, 'Choose…'), C.disciplines.map((d) => h('option', { value: d }, d)));
+  const state = h('select', null, h('option', { value: '' }, 'Choose…'), C.states.map((d) => h('option', { value: d }, d)));
+  return h('div', { class: 'wrap' }, h('div', { class: 'card join' }, h('h2', null, 'Join the live session'),
+    h('p', { class: 'muted' }, 'Data-Informed Decision-Making: Institutional KPIs, Dashboards and Stakeholder Engagement'),
+    h('label', null, 'Your first name (shown on the leaderboard and walls)'), name, h('label', null, 'Your discipline'), disc, h('label', null, 'State where you teach'), state,
+    h('p', { class: 'small muted' }, 'No email or phone needed. Please do not post personal data about students.'),
+    h('button', { class: 'btn', style: { width: '100%', marginTop: '6px' }, onclick: () => {
+      const n = name.value.trim(); if (!n) return toast('Please enter your first name');
+      me = { name: n, disc: disc.value, state: state.value }; ls.set('me', me); api('join', me); go('home');
+    } }, 'Join')));
+}
+function drawTabs() {
+  const items = [{ k: 'home', b: '⌂', t: 'Home' }].concat(C.sections.map((s) => ({ k: 's' + s.n, b: s.n, t: s.name.split(' ')[0], c: s.color })), [{ k: 'notes', b: '✎', t: 'Notes' }]);
+  $('#tabs').replaceChildren(...items.map((x) => h('a', { href: '#' + x.k, class: curView === x.k ? 'on' : '', style: { '--c': x.c || '#14213D' } }, h('b', null, x.b), x.t)));
+}
+function go(view, act) { if (location.hash !== '#' + (act ? view + '/' + act : view)) location.hash = act ? view + '/' + act : view; else route(); }
+function route() {
+  listeners.clear();
+  let [view, act] = location.hash.replace('#', '').split('/');
+  if (/^[1-6][AB-D]$/i.test(view)) { act = view.toUpperCase(); view = 's' + act[0]; }
+  if (!me) view = 'join';
+  else if (!view) view = 'home';
+  curView = view;
+  const m = $('#main');
+  if (view === 'join') m.replaceChildren(viewJoin());
+  else if (/^s[1-6]$/.test(view)) m.replaceChildren(viewSection(+view[1]));
+  else if (view === 'notes') m.replaceChildren(viewNotes());
+  else { curView = 'home'; m.replaceChildren(viewHome()); }
+  drawTabs(); onState();
+  if (act) { const el = document.getElementById('act-' + act); if (el) { setTimeout(() => { el.scrollIntoView({ block: 'start' }); el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 2000); }, 60); } }
+  else window.scrollTo(0, 0);
+}
+window.addEventListener('hashchange', route);
+route(); loop();
+if (me) api('join', me);
+</script>
+</body>
+</html>
