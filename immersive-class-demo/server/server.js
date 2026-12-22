@@ -27,9 +27,13 @@ const pub = p => ({ id: p.id, name: p.name, teacher: p.teacher, hand: p.hand, x:
 const counts = () => { const c = room.poll.opts.map(() => 0); for (const v of room.poll.votes.values()) c[v]++; return c; };
 const pollView = () => room.poll && { q: room.poll.q, opts: room.poll.opts, open: room.poll.open, counts: counts() };
 const people = () => all({ t: 'people', list: [...room.people.values()].map(pub) });
-const state = () => ({ t: 'state', picks: room.picks, board: room.board, poll: pollView(), mark: room.mark });
-const leave = tok => { const p = room && room.people.get(tok); if (!p) return; room.people.delete(tok); if (p.res) p.res.end(); if (room.poll && room.poll.votes.delete(p.id)) all({ t: 'poll', poll: pollView() }); people(); };
-const end = () => { if (!room) return; all({ t: 'end' }); for (const p of room.people.values()) if (p.res) p.res.end(); room = null; };
+const state = () => ({ t: 'state', picks: room.picks, board: room.board, poll: pollView(), mark: room.mark, cam: !!room.cam });
+// the teacher's camera: only the newest picture is kept; people waiting for the next one are in room.camWait
+const picture = res => { res.writeHead(200, { 'Content-Type': 'image/jpeg', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'X-Picture': room.cam.n }); res.end(room.cam.data); };
+const noPicture = res => { if (!res.writableEnded) { res.writeHead(204, { 'Cache-Control': 'no-store' }); res.end(); } };
+const camOff = () => { if (!room.cam) return; room.cam = null; room.camWait.forEach(noPicture); room.camWait.clear(); all({ t: 'cam', on: false }); };
+const leave = tok => { const p = room && room.people.get(tok); if (!p) return; if (room.cam && room.cam.by === p.id) camOff(); room.people.delete(tok); if (p.res) p.res.end(); if (room.poll && room.poll.votes.delete(p.id)) all({ t: 'poll', poll: pollView() }); people(); };
+const end = () => { if (!room) return; camOff(); all({ t: 'end' }); for (const p of room.people.values()) if (p.res) p.res.end(); room = null; };
 
 // movement goes out at most seven times a second, and only for people who moved
 setInterval(() => { if (!room) return; const m = {}; let any = 0; for (const p of room.people.values()) if (p.moved) { m[p.id] = [p.x, p.z, p.yaw]; p.moved = false; any = 1; } if (any) all({ t: 'move', m }, true); }, 140);
@@ -51,6 +55,7 @@ const TEACHER = {
   mark(p, b) { room.mark = Array.isArray(b.at) && b.at.length === 3 ? b.at.map(v => num(v, -7, 7)) : null; all({ t: 'mark', at: room.mark }); },
   gather(p) { all({ t: 'gather' }, false, p); },
   mic(p, b) { all({ t: 'mic', on: !!b.on }, false, p); },
+  cam(p, b) { if (b.on) { room.cam = { by: p.id, n: 0, data: null }; all({ t: 'cam', on: true }, false, p); } else if (room.cam && room.cam.by === p.id) camOff(); },
   lower() { for (const q of room.people.values()) q.hand = false; people(); },
   remove(p, b) { for (const [tok, q] of room.people) if (q.id === b.id && !q.teacher) { send(q, { t: 'removed' }); leave(tok); return; } },
   end,
@@ -80,11 +85,21 @@ async function handle(req, res) {
       send(me, state()); send(me, { t: 'people', list: [...room.people.values()].map(pub) }); return;
     }
     if (at === '/slide') { if (!me || !room.slide) return json(res, 404, {}); res.writeHead(200, { 'Content-Type': 'image/jpeg', 'Cache-Control': 'private, max-age=600', 'X-Content-Type-Options': 'nosniff' }); return res.end(room.slide.data); }
+    if (at === '/cam') {
+      if (!me) return json(res, 410, {}); if (!room.cam) return noPicture(res);
+      if (room.cam.n > num(u.searchParams.get('after'), 0, 1e9)) return picture(res);
+      const w = room.camWait; w.add(res); const t = setTimeout(() => { w.delete(res); noPicture(res); }, 15000); res.on('close', () => { clearTimeout(t); w.delete(res); }); return;
+    }
     if (process.env.SERVE) { const f = path.join(ROOT, path.normalize(u.pathname === '/' ? '/index.html' : u.pathname)); if (f.startsWith(ROOT + path.sep) && !f.includes(path.sep + 'server' + path.sep) && fs.existsSync(f) && fs.statSync(f).isFile()) { res.writeHead(200, { 'Content-Type': TYPES[f.split('.').pop()] || 'application/octet-stream' }); return fs.createReadStream(f).pipe(res); } }
     return json(res, 404, {});
   }
   if (req.method !== 'POST') return json(res, 405, {});
   if (at === '/voice') { if (!me || !me.teacher) return json(res, 403, {}); const d = await body(req, 12000); if (room) all({ t: 'voice', d: d.toString('base64') }, true, me); return json(res, 200, {}); }
+  if (at === '/cam') {
+    if (!me || !me.teacher) return json(res, 403, {}); const d = await body(req, 80000);
+    if (d[0] !== 0xff || d[1] !== 0xd8) return json(res, 415, {}); if (!room || !room.cam || room.cam.by !== me.id) return json(res, 409, {});
+    room.cam.n++; room.cam.data = d; const w = [...room.camWait]; room.camWait.clear(); w.forEach(picture); return json(res, 200, {});
+  }
   if (at === '/slide') {
     if (!me || !me.teacher) return json(res, 403, {}); const d = await body(req, 900000);
     if (d[0] !== 0xff || d[1] !== 0xd8) return json(res, 415, {}); if (!room) return json(res, 410, {});
@@ -97,7 +112,7 @@ async function handle(req, res) {
     const teacher = b.key !== undefined, name = clean(b.name, 24);
     if (!name) return json(res, 400, { error: 'Please enter a name.' });
     if (teacher && !sameKey(b.key)) { miss(ip); return json(res, 403, { error: 'That presenter key isn’t right.' }); }
-    if (teacher) room ||= { code: String(crypto.randomInt(1000, 10000)), people: new Map(), picks: [], board: { k: 'text', title: 'Welcome', lines: ['The class will begin shortly.'] }, poll: null, slide: null, mark: null, gone: 0 };
+    if (teacher) room ||= { code: String(crypto.randomInt(1000, 10000)), people: new Map(), picks: [], board: { k: 'text', title: 'Welcome', lines: ['The class will begin shortly.'] }, poll: null, slide: null, mark: null, cam: null, camWait: new Set(), gone: 0 };
     if (!room) return json(res, 409, { error: 'No class is running yet. Your teacher needs to start it first.' });
     if (!teacher && String(b.code) !== room.code) { miss(ip); return json(res, 403, { error: 'That class code isn’t right.' }); }
     if (!teacher && room.people.size >= MAX_PEOPLE) return json(res, 503, { error: 'The class is full.' });

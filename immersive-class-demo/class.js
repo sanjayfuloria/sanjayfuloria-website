@@ -31,23 +31,25 @@ function liveLink(s) {
   return {
     act(b) { if (b.t === 'pose') { if (moving) return false; moving = true; post('/act', JSON.stringify(b)).catch(() => {}).finally(() => moving = false); return true; } return post('/act', JSON.stringify(b)).catch(() => flag('That didn’t go through. Check your connection.')); },
     voice(bytes) { if (waiting > 5) return; waiting++; chain = chain.then(() => post('/voice', bytes)).catch(() => {}).finally(() => waiting--); },   // in order; drops when the uplink is slow
+    cam: blob => post('/cam', blob).then(r => { if (!r.ok) throw 0; }), camNext: (n, signal) => fetch(API + '/cam' + q + '&after=' + n, { signal, cache: 'no-store' }),
     slide: blob => post('/slide', blob), slideUrl: v => API + '/slide' + q + '&v=' + v, leave() { es.close(); },
   };
 }
 const flag = t => { $('flag').hidden = !t && !sim; $('flag').textContent = t || (sim ? 'Rehearsal: these participants are simulated' : ''); };
 
 function got(m) {
-  if (m.t === 'state') { const q = S.poll && S.poll.q; S = m; if (!m.poll || m.poll.q !== q || m.poll.counts.every(c => !c)) mine = null; Shop.set(S.picks, 0); drawBoard(); Shop.mark(m.mark); side(); }
+  if (m.t === 'state') { const q = S.poll && S.poll.q; S = m; if (!m.poll || m.poll.q !== q || m.poll.counts.every(c => !c)) mine = null; Shop.set(S.picks, 0); drawBoard(); Shop.mark(m.mark); side(); if (!me.teacher) watchCam(!!m.cam); }
   else if (m.t === 'poll') { S.poll = m.poll; drawBoard(); boardPanel(); lessonPanel(); }
   else if (m.t === 'people') { people = m.list; drawPeople(); }
   else if (m.t === 'move') { for (const p of people) if (m.m[p.id]) [p.x, p.z, p.yaw] = m.m[p.id]; Shop.crowd(people.filter(p => p.id !== me.id)); }
   else if (m.t === 'react') Shop.react(m.id, m.e);
   else if (m.t === 'voice') { if (!Voice.play(m.d)) soundHint(); }
   else if (m.t === 'mic') { if (!me.teacher) flag(m.on ? 'The teacher’s microphone is on' : ''); }
+  else if (m.t === 'cam') { if (!me.teacher) watchCam(m.on); }
   else if (m.t === 'mark') Shop.mark(m.at);
   else if (m.t === 'gather') Shop.goTo(-3.2 + (me.id % 7) * 1.05, 0.6 + (me.id % 4) * 0.8, 0);
   else if (m.t === 'ask') { asks = [m, ...asks].slice(0, 40); drawAsks(); }
-  else if (m.t === 'end' || m.t === 'removed') { over = true; link.leave(); Voice.stop(); $('side').replaceChildren(el('div', {}, el('h2', { textContent: m.t === 'end' ? 'The class has ended' : 'You were removed from the class' }), el('p', {}, el('a', { href: 'class.html', textContent: 'Back to the entrance' })))); }
+  else if (m.t === 'end' || m.t === 'removed') { over = true; link.leave(); Voice.stop(); Camera.stop(); Camera.unwatch(); showCam(false); $('side').replaceChildren(el('div', {}, el('h2', { textContent: m.t === 'end' ? 'The class has ended' : 'You were removed from the class' }), el('p', {}, el('a', { href: 'class.html', textContent: 'Back to the entrance' })))); }
 }
 const cast = (t, o = {}) => link.act({ t, ...o });
 
@@ -79,7 +81,7 @@ function side() {
     const at = location.href.split('#')[0];
     $('side').append(
       el('div', {}, el('h3', { textContent: 'Class code' }), el('div', { className: 'code', textContent: me.code }), el('p', { className: 'fine', textContent: sim ? 'A sample code. A live class gets its own.' : 'Participants open ' + at + ' and type this code.' }),
-        el('div', { className: 'btns' }, sim ? null : btn('Copy link', e => navigator.clipboard.writeText(at).then(() => e.target.textContent = 'Copied', () => {})), btn('Turn microphone on', micToggle, { id: 'mic', disabled: sim, title: sim ? 'Your voice is sent only in a live class' : '' }), btn('Show how to join', () => text('Join this class', ['Open ' + at.replace('https://', ''), 'Class code: ' + me.code])), btn('End class', endClass)), sim ? null : el('img', { src: 'qr.png', alt: 'QR code for the joining page', width: 150, style: 'margin-top:10px', onerror: e => e.target.remove() })),
+        el('div', { className: 'btns' }, sim ? null : btn('Copy link', e => navigator.clipboard.writeText(at).then(() => e.target.textContent = 'Copied', () => {})), btn('Turn microphone on', micToggle, { id: 'mic', disabled: sim, title: sim ? 'Your voice is sent only in a live class' : '' }), btn('Turn camera on', camToggle, { id: 'camera' }), btn('Show how to join', () => text('Join this class', ['Open ' + at.replace('https://', ''), 'Class code: ' + me.code])), btn('End class', endClass)), sim ? null : el('img', { src: 'qr.png', alt: 'QR code for the joining page', width: 150, style: 'margin-top:10px', onerror: e => e.target.remove() })),
       part('p-lesson'), part('p-board'),
       el('div', {}, el('h3', { textContent: 'Guide the room' }), el('div', { className: 'btns' }, btn('Gather everyone', () => cast('gather')), btn('Pointer', e => { const on = e.target.getAttribute('aria-pressed') !== 'true'; e.target.setAttribute('aria-pressed', on); Shop.point(on); if (!on) cast('mark', { at: null }); }, { ariaPressed: 'false' }), btn('Lower all hands', () => cast('lower')))),
       part('p-people'), part('p-asks'), ownBoard());
@@ -117,6 +119,18 @@ async function micToggle(e) {
   const b = e.target; b.disabled = true;
   if (talking) { Voice.stop(); talking = false; } else try { await Voice.start(link.voice); talking = true; } catch { flag('The microphone is blocked. Allow it in the browser’s address bar, then try again.'); }
   cast('mic', { on: talking }); b.disabled = false; b.textContent = talking ? 'Turn microphone off' : 'Turn microphone on'; b.ariaPressed = String(talking);
+}
+/* The picture shows in the corner of the page and on a screen inside the 3D room. */
+function showCam(on) { $('cam').hidden = !on; $('cam').classList.toggle('self', !!me.teacher); Shop.camera(on ? $('cam') : null); }
+let camSeen = false; function watchCam(on) { if (on === camSeen) return; camSeen = on; if (!on) { Camera.unwatch(); showCam(false); return; } let first = true; Camera.watch($('cam'), link.camNext, () => { if (first) { first = false; showCam(true); } Shop.cameraFrame(); }); }
+function camLabel() { const b = $('camera'); if (!b) return; b.disabled = false; b.textContent = Camera.on() ? 'Turn camera off' : 'Turn camera on'; b.ariaPressed = String(Camera.on()); }
+function camOff() { cast('cam', { on: false }); showCam(false); camLabel(); }
+async function camToggle(e) {
+  if (Camera.on()) { Camera.stop(); camOff(); return; }
+  e.target.disabled = true;
+  try { let told = false; await Camera.start($('cam'), async b => { if (sim) return; if (!told) { await cast('cam', { on: true }); told = true; } await link.cam(b).catch(x => { told = false; throw x; }); }, () => Shop.cameraFrame(), () => { camOff(); flag('The camera stopped. Turn it on again when it is free.'); }); showCam(true); }
+  catch { flag('The camera is blocked or in use by another app. Allow it in the browser’s address bar, close other video calls, then try again.'); }
+  camLabel();
 }
 let sure; function endClass(e) { if (!sure) { e.target.textContent = 'End for everyone?'; sure = setTimeout(() => { sure = 0; e.target.textContent = 'End class'; }, 4000); return; } cast('end'); }
 const text = (title, lines, k = 'text') => cast('board', { k, title, lines });
