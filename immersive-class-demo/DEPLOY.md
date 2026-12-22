@@ -9,6 +9,8 @@ Paste into the hPanel VPS Web Console. It is safe to run again, and it is also h
 cd /var/www/sanjayfuloria.tech && git fetch origin && git checkout origin/main -- immersive-class-demo && bash immersive-class-demo/server/install.sh
 ```
 
+For a change to the pages only (such as `demo.html`, the class that plays by itself), leave out the last `&& bash …` part.
+
 The first run asks for a presenter key. To change it later, run `bash immersive-class-demo/server/install.sh --new-key`.
 To add the card to the home page: `python3 immersive-class-demo/add-card.py`.
 

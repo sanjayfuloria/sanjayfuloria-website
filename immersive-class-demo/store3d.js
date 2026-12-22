@@ -4,7 +4,7 @@ const Shop = (() => {
   const T = window.THREE;
   const SARI = [0xb3123f, 0x0b6b6f, 0xe39a12, 0x5a1f63, 0x1d4e9e, 0xd94f2b, 0x2f7d4a, 0xe25d8f, 0x8f1d1d, 0xf0c24b];
   let R, S, cam, rig, cv, opt, lamps = {}, layouts = [], offers = [], people = [], board, btns = [], floor, state = { picks: [], step: 0 };
-  let wide, avatars = new Map(), marker, boardCam = false, pointing = false;
+  let strip, wide, avatars = new Map(), marker, boardCam = false, pointing = false;
   let yaw = 0, pitch = -0.06, paused = false, last = 0, keys = {}, need = true, notes = [];
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const mat = (c, o) => new T.MeshLambertMaterial({ color: c, ...o });
@@ -96,6 +96,7 @@ const Shop = (() => {
     for (let i = 0; i < 4; i++) { const m = new T.Mesh(new T.PlaneGeometry(5.4, i ? 0.52 : 0.6), new T.MeshBasicMaterial({ transparent: true })); m.position.set(0, i ? 0.72 - i * 0.57 : 0.78, 0.02); m.userData.i = i - 1; board.add(m); btns.push(m); }
     box(5.8, 2.5, 0.04, 0x083d43, 0, 0, -0.02, board);
     wide = new T.Mesh(new T.PlaneGeometry(5.6, 2.36), new T.MeshBasicMaterial()); wide.position.z = 0.04; wide.visible = false; board.add(wide);
+    strip = new T.Mesh(new T.PlaneGeometry(4.4, 0.66), new T.MeshBasicMaterial()); strip.position.set(0, 0.55, -3.07); strip.visible = false; S.add(strip);
     marker = new T.Mesh(new T.SphereGeometry(0.07, 16, 12), new T.MeshBasicMaterial({ color: 0xff2d6f })); marker.visible = false; S.add(marker);
   }
   function paint(m, lines, bg, fg, w, h, size) {
@@ -146,7 +147,7 @@ const Shop = (() => {
     texture(wide, k);
   }
   function label(text, bg, fg, h) {
-    const [k, g] = blank(512, 96); g.font = '700 50px Mukta, "Noto Color Emoji", sans-serif'; const w = Math.min(500, g.measureText(text).width + 44);
+    const [k, g] = blank(512, 96); g.font = '700 50px Mukta, sans-serif, "Noto Color Emoji"'; const w = Math.min(500, g.measureText(text).width + 44);
     g.fillStyle = bg; g.beginPath(); g.roundRect(256 - w / 2, 8, w, 80, 40); g.fill(); g.fillStyle = fg; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, 256, 52, 470);
     const t = new T.CanvasTexture(k); t.colorSpace = T.SRGBColorSpace; const s = new T.Sprite(new T.SpriteMaterial({ map: t, transparent: true })); s.scale.set(h * 5.33, h, 1); return s;
   }
@@ -172,13 +173,19 @@ const Shop = (() => {
   }
   const eye = () => new T.Vector3();
   function liveFrame(dt) {
-    const here = cam.getWorldPosition(eye()), k = Math.min(1, dt * 7);
+    strip.visible = R.xr.isPresenting && !!strip.userData.on; const here = cam.getWorldPosition(eye()), k = Math.min(1, dt * 7);
     for (const a of avatars.values()) {
       const p = a.g.position; p.x += (a.x - p.x) * k; p.z += (a.z - p.z) * k;
       const d = Math.atan2(Math.sin(a.yaw - a.g.rotation.y), Math.cos(a.yaw - a.g.rotation.y)); a.g.rotation.y += d * k;
       a.g.visible = Math.hypot(p.x - here.x, p.z - here.z) > 0.7;
       a.pops = a.pops.filter(q => { q.t += dt; q.s.position.y = 2.05 + q.t * 0.35; if (q.t < 2.2) return true; a.g.remove(q.s); drop(q.s); return false; });
     }
+  }
+  /* Words for someone in a headset, on the front of the counter. */
+  function caption(text) {
+    if (!strip) return; strip.userData.on = !!text; if (!text) return; const [k, g] = blank(1400, 210); g.fillStyle = '#083d43'; g.fillRect(0, 0, 1400, 210); g.fillStyle = '#fff';
+    let size = 60, rows; do { g.font = `600 ${size}px Mukta, sans-serif`; rows = wrap(g, text, 1320); } while (rows.length * size * 1.2 > 190 && (size -= 4) > 20);
+    rows.forEach((l, i) => g.fillText(l, 40, size + 8 + i * size * 1.2)); texture(strip, k);
   }
   function pose() { const p = cam.getWorldPosition(eye()), d = cam.getWorldDirection(eye()); return boardCam && !R.xr.isPresenting ? { x: rig.position.x, z: rig.position.z, yaw: yaw + Math.PI } : { x: p.x, z: p.z, yaw: Math.atan2(d.x, d.z) }; }
   function goTo(x, z, face) { if (!rig) return; rig.position.set(x, 0, z); if (!R.xr.isPresenting) { yaw = face; pitch = -0.02; } clampRoom(rig.position); need = true; }
@@ -254,6 +261,6 @@ const Shop = (() => {
   async function vrReady() { try { return !!R && !!navigator.xr && await navigator.xr.isSessionSupported('immersive-vr'); } catch { return false; } }
   async function enterVR() { const s = await navigator.xr.requestSession('immersive-vr', { optionalFeatures: ['local-floor'] }); rig.rotation.y = 0; if (!opt.live) rig.position.set(0, 0, 1.5); boardCam = false; await R.xr.setSession(s); return s; }
   const home = () => { yaw = 0; pitch = -0.06; if (rig) rig.position.set(0, 0, 4.6); need = true; };
-  return { show, crowd, react, pose, goTo, mark, boardView: v => { boardCam = v; }, point: v => { pointing = v; if (cv) cv.style.cursor = v ? 'crosshair' : ''; },
+  return { show, caption, crowd, react, pose, goTo, mark, boardView: v => { boardCam = v; }, point: v => { pointing = v; if (cv) cv.style.cursor = v ? 'crosshair' : ''; },
     start, set, sound, vrReady, enterVR, home, press: (k, v) => { keys[k] = v; }, pause: v => { paused = v; need = true; }, info: () => ({ xr: !!R && R.xr.isPresenting, pos: rig && rig.position.toArray() }) };
 })();

@@ -10,3 +10,7 @@
 .up{background:var(--gold);color:#12282b;border-radius:20px;padding:0 10px;font-size:14px;font-weight:600}
 #flag{position:absolute;left:12px;top:12px;margin:0;background:var(--gold);color:#12282b;padding:4px 12px;border-radius:8px;font-weight:600;font-size:15px}
 @media(max-width:820px){.live .scene{height:46dvh;min-height:260px}.live .side{max-height:none}}
+/* demo class */
+.stage.live{position:relative}
+#cap{position:absolute;left:12px;bottom:72px;width:calc((100% - max(300px,34.5%)) - 24px);max-width:none;margin:0;padding:10px 16px;background:#062c31;color:#fff;border-radius:8px;font-size:19px;line-height:1.4}#cap b{color:var(--gold)}
+@media(max-width:820px){#cap{position:static;width:auto;border-radius:0;min-height:98px;font-size:17px}}
