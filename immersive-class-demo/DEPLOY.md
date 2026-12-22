@@ -1,12 +1,15 @@
 # Immersive class demo: deploying on sanjayfuloria.tech
 
-Static files only, at `https://www.sanjayfuloria.tech/immersive-class-demo/`. No service, Nginx change or DNS record.
+Static pages at `https://www.sanjayfuloria.tech/immersive-class-demo/`, plus a small Node service on port 8790 for the live 3D class.
 The live `index.html` has edits that are not in this repository, so add the card in place and do not overwrite it.
 
-Paste into the hPanel VPS browser terminal:
+Paste into the hPanel VPS Web Console. It is safe to run again, and it is also how to update:
 
 ```bash
-cd /var/www/sanjayfuloria.tech && git fetch origin && git checkout origin/main -- immersive-class-demo && cp index.html index.html.bak-$(date +%F-%H%M) && python3 immersive-class-demo/add-card.py
+cd /var/www/sanjayfuloria.tech && git fetch origin && git checkout origin/main -- immersive-class-demo && bash immersive-class-demo/server/install.sh
 ```
 
-It is safe to run again, and it is also how to update to a newer version.
+The first run asks for a presenter key. To change it later, run `bash immersive-class-demo/server/install.sh --new-key`.
+To add the card to the home page: `python3 immersive-class-demo/add-card.py`.
+
+To switch the live class off, run `systemctl disable --now immersive-live-class`. The rest of the demo keeps working.

@@ -1,0 +1,18 @@
+# systemd unit for the live 3D class. install.sh copies it into place.
+[Unit]
+Description=Live 3D class (immersive-class-demo)
+After=network.target
+
+[Service]
+ExecStart=/usr/bin/env node /var/www/sanjayfuloria.tech/immersive-class-demo/server/server.js
+Environment=PORT=8790
+Environment=HOST=127.0.0.1
+# Holds PRESENTER_KEY. Readable by root only, and outside the website folder.
+EnvironmentFile=/etc/immersive-live-class.env
+DynamicUser=yes
+MemoryMax=300M
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target
