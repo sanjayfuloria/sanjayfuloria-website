@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Immersive class and chatbot demo</title>
+<meta name="claude:search" content="An interactive teaching demo for business school faculty. Walk through a 3D handloom shop, make four retail decisions and see the profit, then question three source-citing chatbots. Further tabs flag the AR/VR devices needed, estimate setup cost in Indian rupees and list the research evidence. Teal and marigold design.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&display=swap">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header>
+  <h1>Immersive class and chatbot demo</h1>
+  <nav aria-label="Sections">
+    <a href="#shop">Immersive case</a><a href="#chat">Chatbot</a><a href="#devices">Devices</a><a href="#cost">Cost in ₹</a><a href="#evidence">Evidence</a>
+  </nav>
+</header>
+<main>
+
+<section id="v-shop">
+  <div class="stage">
+    <div class="scene">
+      <canvas id="scene" tabindex="0" role="img" aria-label="3D view of a handloom sari shop. Drag to look around. Arrow keys move. The decisions are also listed as buttons beside this view."></canvas>
+      <p id="noscene" hidden>This browser can’t draw the 3D shop. The decisions beside it still work.</p>
+      <div class="tools">
+        <div class="pad" aria-label="Move">
+          <button id="mv-l" data-m="l" aria-label="Turn left">↺</button><button id="mv-f" data-m="f" aria-label="Walk forward">↑</button><button id="mv-b" data-m="b" aria-label="Walk back">↓</button><button id="mv-r" data-m="r" aria-label="Turn right">↻</button>
+        </div>
+        <button id="reset-view">Back to the door</button>
+        <button id="snd" aria-pressed="false">Turn sound on</button>
+        <button id="vr" hidden>Enter VR</button>
+      </div>
+    </div>
+    <div class="panel" id="panel" aria-live="polite"></div>
+  </div>
+  <div class="wrap">
+    <p class="fine">Drag to look around, click the floor to walk, or use the arrow keys. The shop and all its numbers are invented for teaching. <span id="vrnote"></span></p>
+    <div id="after"></div>
+  </div>
+</section>
+
+<section id="v-chat" hidden>
+  <div class="wrap">
+    <h2>A chatbot that shows its source, or says it doesn’t know</h2>
+    <p class="lead" id="lead"></p>
+    <div class="chat">
+      <div class="talk">
+        <div class="bots" id="bots" role="group" aria-label="Choose a chatbot"></div>
+        <div id="log" role="log" aria-live="polite" tabindex="0" aria-label="Conversation"></div>
+        <div id="tries"></div>
+        <form id="ask"><label class="sr" for="q">Your question</label><input id="q" autocomplete="off" maxlength="300" placeholder="Type a question"><button>Ask</button></form>
+      </div>
+      <aside><h3>Behind the last answer</h3><div id="why"></div></aside>
+    </div>
+    <p class="fine">Answers here are prewritten and found by keyword, so the demo needs no internet, account or AI fee. A live version would put a language model on top of the same approved answers.</p>
+  </div>
+</section>
+
+<section id="v-devices" hidden>
+  <div class="wrap">
+    <h2>Headsets are needed for only one of these activities</h2>
+    <div id="devs"></div>
+    <h2>Buying flags</h2>
+    <div id="flags"></div>
+  </div>
+</section>
+
+<section id="v-cost" hidden>
+  <div class="wrap">
+    <h2 id="cost-h"></h2>
+    <div id="plans" role="group" aria-label="Choose a plan"></div>
+    <div id="totals" aria-live="polite"></div>
+    <p class="fine">Planning ranges, not quotations. Rows marked “Our estimate” have no published price behind them, so get quotes for those first. Change any figure and the totals follow.</p>
+    <table class="stack" id="tbl"><thead><tr><th>Item</th><th>Quantity</th><th>Low ₹ each</th><th>High ₹ each</th><th>Range</th><th>Basis</th></tr></thead><tbody></tbody></table>
+    <div class="row"><label for="cont">Contingency %</label><input id="cont" type="number" min="0" max="50" value="10"><button id="undo">Reset this plan</button></div>
+    <div id="notes"></div>
+  </div>
+</section>
+
+<section id="v-evidence" hidden>
+  <div class="wrap">
+    <h2>What inspired this: immersive teaching at IE University</h2>
+    <div id="ev"></div>
+    <h2>Sources</h2>
+    <ul id="srcs"></ul>
+  </div>
+</section>
+</main>
+<script src="vendor/three.min.js"></script>
+<script src="data.js"></script>
+<script src="edition.js"></script>
+<script src="model.js"></script>
+<script src="store3d.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
