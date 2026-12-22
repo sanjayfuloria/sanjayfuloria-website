@@ -1169,25 +1169,5 @@
     }
   </script>
 
-
-    <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            var btn = document.querySelector("button[onclick*="'achievements'"]");
-            if (btn) {
-                btn.addEventListener('click', function() {
-                    setTimeout(function() {
-                        var card = document.querySelector('#tab-achievements img');
-                        if (card) {
-                            var parent = card.parentElement;
-                            parent.classList.remove('highlight-pulse');
-                            void parent.offsetWidth;
-                            parent.classList.add('highlight-pulse');
-                        }
-                    }, 100);
-                });
-            }
-        });
-    </script>
-
 </body>
 </html>
