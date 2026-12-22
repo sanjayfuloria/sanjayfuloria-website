@@ -72,6 +72,8 @@ const body = (req, max) => new Promise((ok, no) => { let n = 0; const c = []; re
 const json = (res, code, o) => { res.writeHead(code, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' }); res.end(JSON.stringify(o)); };
 const TYPES = { html: 'text/html; charset=utf-8', js: 'application/javascript', css: 'text/css', png: 'image/png' };
 
+let poll; try { poll = require('./poll.js')({ sameKey, blocked, miss, json, clean }); } catch (e) { console.error('The faculty poll is off:', e.message); }   // the live class runs without it
+
 async function handle(req, res) {
   const u = new URL(req.url, 'http://x'), at = u.pathname.replace(/^\/api/, ''), ip = req.headers['x-real-ip'] || String(req.headers['x-forwarded-for'] || '').split(',').pop().trim() || req.socket.remoteAddress;
   const me = room && room.people.get(u.searchParams.get('s') || '');
@@ -107,6 +109,7 @@ async function handle(req, res) {
   }
   let b; try { b = JSON.parse(await body(req, 6000)); } catch (e) { return json(res, e === 413 ? 413 : 400, {}); }
   if (!b || typeof b !== 'object') return json(res, 400, {});
+  if (at.startsWith('/poll/')) return poll ? await poll(at, b, ip, res) : json(res, 503, { error: 'The poll isn’t available.' });
   if (at === '/join') {
     if (blocked(ip)) return json(res, 429, { error: 'Too many tries. Wait a minute.' });
     const teacher = b.key !== undefined, name = clean(b.name, 24);

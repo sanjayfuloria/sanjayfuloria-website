@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Your 3D class: faculty poll</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="styles.css?v=5">
+<link rel="stylesheet" href="class.css?v=5">
+<link rel="stylesheet" href="faculty.css?v=5">
+</head>
+<body>
+<header>
+  <h1>Your 3D class</h1>
+  <nav aria-label="Sections"><a href="index.html#shop">Back to the demo</a></nav>
+</header>
+<main id="main">
+<section id="door" class="wrap">
+  <h2>Would you teach with 3D in your own class?</h2>
+  <p class="lead">Tell us in two minutes, starting from a 15-minute concept demo. You’ll leave with a class plan, and the technical team will know what you need.</p>
+  <div class="doors">
+    <form id="f-code"><h3>Answer the poll</h3><label for="code">Code on the main screen</label><input id="code" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" title="Four digits" required autocomplete="off"><button class="go">Begin</button></form>
+    <form id="f-key"><h3>Run the poll</h3><label for="key">Presenter key</label><input id="key" type="password" required autocomplete="off"><button>Open the presenter screen</button></form>
+  </div>
+  <p id="err" role="alert"></p>
+</section>
+<section id="form" class="wrap narrow" hidden></section>
+<section id="desk" hidden></section>
+</main>
+<script src="vendor/three.min.js"></script>
+<script src="vendor/qrcode.js"></script>
+<script src="data.js?v=2"></script>
+<script src="store3d.js?v=5"></script>
+<script src="faculty-poll.js?v=5"></script>
+<script src="faculty.js?v=5"></script>
+</body>
+</html>

@@ -10,6 +10,9 @@ Environment=HOST=127.0.0.1
 # Holds PRESENTER_KEY. Readable by root only, and outside the website folder.
 EnvironmentFile=/etc/immersive-live-class.env
 DynamicUser=yes
+# The faculty poll's answers, in /var/lib/immersive-live-class
+StateDirectory=immersive-live-class
+StateDirectoryMode=0700
 MemoryMax=300M
 Restart=always
 RestartSec=3

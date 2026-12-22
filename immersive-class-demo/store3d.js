@@ -161,7 +161,7 @@ const Shop = (() => {
     for (const u of list) {
       seen.add(u.id); let a = avatars.get(u.id);
       if (!a) {
-        const { g } = person(u.id); g.position.set(u.x, 0, u.z); const tag = label(u.name, u.teacher ? '#f2a900' : '#083d43', u.teacher ? '#12282b' : '#ffffff', u.teacher ? 0.26 : 0.2); tag.position.y = 1.96; g.add(tag);
+        const { g } = person(u.id); g.position.set(u.x, 0, u.z); if (u.name) { const tag = label(u.name, u.teacher ? '#f2a900' : '#083d43', u.teacher ? '#12282b' : '#ffffff', u.teacher ? 0.26 : 0.2); tag.position.y = 1.96; g.add(tag); }
         const hand = new T.Mesh(new T.SphereGeometry(0.075, 12, 8), mat(0xf2a900)), arm = new T.Mesh(new T.CylinderGeometry(0.04, 0.04, 0.6, 8), mat(0xf4efe6)); hand.position.set(0.24, 1.86, 0); arm.position.set(0.22, 1.5, 0); g.add(hand, arm);
         a = { g, hand, arm, pops: [] }; avatars.set(u.id, a);
       }
