@@ -37,7 +37,7 @@ function lesson() {
     { ch: 'Offer', who: 't', at: [-2.4, -2.3], view: 'seat', ask: 3, say: 'Last decision. What gets people to buy today?' },
     { who: 't', board: after(3), react: '🤔', say: c => choice(c, 3) },
     { who: 'Kabir', view: 'class', say: 'Why not always give thirty percent off? More people would buy.' },
-    { who: 't', view: 'seat', board: c => { const [d, s] = offers(c); return ['Buyers are not profit', `30% off: ${Math.round(d.buyers)} buyers, ${inr(d.profit)} a day`, `Weaver story cards: ${Math.round(s.buyers)} buyers, ${inr(s.profit)} a day`]; }, say: c => { const [d, s] = offers(c); return `More would. With your other choices, the discount brings ${Math.round(d.buyers)} buyers and ${inr(d.profit)}. Story cards bring only ${Math.round(s.buyers)} buyers, but ${inr(s.profit)}.`; } },
+    { who: 't', view: 'seat', board: c => { const [d, s] = offers(c); return ['Buyers are not profit', `30% off: ${Math.round(d.buyers)} buyers, ${inr(d.profit)} a day`, `Weaver story cards: ${Math.round(s.buyers)} buyers, ${inr(s.profit)} a day`]; }, say: c => { const [d, s] = offers(c); return `You are right, more people would. With your other choices, the discount brings ${Math.round(d.buyers)} buyers and ${inr(d.profit)}. Story cards bring only ${Math.round(s.buyers)} buyers, but ${inr(s.profit)}.`; } },
     { who: 't', say: 'The discount takes three quarters of what the owner keeps on each sale. A full shop can still be a poor shop.' },
 
     { ch: 'Result', who: 't', react: '👏', board: c => [`${inr(c.profit)} a day`, `It was ${inr(start)} before your changes.`, 'Which decision mattered most? How would you find out?'], say: c => c.profit > start ? `Here is your result. The shop now makes ${inr(c.profit)} a day. It was ${inr(start)} when you walked in.` : `Here is your result. The shop now makes ${inr(c.profit)} a day. That is no better than the ${inr(start)} it made when you walked in, so there is plenty to discuss.` },
@@ -49,4 +49,8 @@ function lesson() {
     { who: 't', view: 'seat', react: '👏', board: ['Your task', 'Find one plan that the weavers and the owner can both accept.', 'What would each of them have to give up?'], say: 'Both are right about their own problem. Your task is to find a plan that both can accept. Thank you for joining the class.' },
   ];
 }
-if (typeof module !== 'undefined') module.exports = DEMO_CLASS;
+/* How a line is read aloud, and the name of its recording in demo-voice/. A line without a recording uses the browser's own voice.
+   After changing any words, make the recordings again: see tools/record-demo.md. */
+const demoSpoken = t => t.replace(/[“”]/g, '').replace(/₹([\d,]+)/g, (_, n) => n.replace(/,/g, '') + ' rupees').replace(/(\d+)%/g, '$1 percent');
+const demoClip = (who, text) => { let h = 2166136261; for (const c of who + '|' + demoSpoken(text)) h = Math.imul(h ^ c.codePointAt(0), 16777619); return (h >>> 0).toString(16).padStart(8, '0'); };
+if (typeof module !== 'undefined') module.exports = Object.assign(DEMO_CLASS, { demoSpoken, demoClip });

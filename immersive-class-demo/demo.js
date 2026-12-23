@@ -6,7 +6,7 @@ const btn = (t, f, o = {}) => el('button', { textContent: t, onclick: f, ...o })
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const D = DEMO_CLASS, L = D.lines, PARTS = L.flatMap((l, i) => l.ch ? [{ name: l.ch, i }] : []);
 const VIEWS = { seat: [0, 3.2, 0], class: [-0.9, -2.2, Math.PI] };
-let at = -1, playing = false, started = false, turn = 0, timers = [], voiceOn = 'speechSynthesis' in window;
+let at = -1, playing = false, started = false, turn = 0, timers = [], voiceOn = true;
 let c = { picks: [], mine: false, profit: runCase(CASE, []).profit }, poll = null, votes = [], ready = false;
 
 /* ---- the room ---- */
@@ -30,24 +30,34 @@ let shown = null;
 const counts = () => [0, 1, 2].map(i => votes.filter(v => v === i).length);
 
 /* ---- voices ---- */
+const canTalk = 'speechSynthesis' in window, player = new Audio(), clips = new Set(DEMO_CLIPS); player.preload = 'auto';
 const later = (f, ms) => { const t = setTimeout(f, ms); timers.push(t); return t; };
 function voices() {
   const all = speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang)), rank = v => (/IN$/i.test(v.lang) ? 0 : /GB$/i.test(v.lang) ? 1 : 2) + (v.localService ? 0 : 4);
   return all.sort((a, b) => rank(a) - rank(b));
 }
-if (voiceOn) speechSynthesis.getVoices();   // some browsers load the list on first use
-const spoken = t => t.replace(/[“”]/g, '').replace(/₹([\d,]+)/g, (_, n) => n.replace(/,/g, '') + ' rupees').replace(/(\d+)%/g, '$1 percent');
+if (canTalk) speechSynthesis.getVoices();   // some browsers load the list on first use
+/* Plays the recording of a line. If there is none, or it won't load, the browser's own voice reads it. */
 function speak(who, text, done) {
+  const id = demoClip(who === 't' ? 't' : who, text), mine = turn; if (!voiceOn || !clips.has(id)) return browserVoice(who, text, done);
+  let over = false; const finish = f => { if (over || mine !== turn) return; over = true; f(); };
+  player.onended = () => finish(() => later(() => mine === turn && done(), 450)); player.onerror = () => finish(() => browserVoice(who, text, done));
+  player.src = 'demo-voice/' + id + '.mp3'; player.play().catch(() => player.onerror && player.onerror());
+  later(() => { if (player.currentTime === 0) { player.pause(); finish(() => browserVoice(who, text, done)); } }, 6000);   // a very slow connection
+  later(() => { player.pause(); finish(done); }, 40000);
+  const next = L.slice(at + 1).find(l => typeof l.say === 'string'); if (next) fetch('demo-voice/' + demoClip(next.who, next.say) + '.mp3').catch(() => {});   // have the next one ready
+}
+function browserVoice(who, text, done) {
   const n = text.split(' ').length, mine = turn, next = () => mine === turn && done();
-  const list = voiceOn ? voices() : [];
+  const list = voiceOn && canTalk ? voices() : [];
   if (!list.length) return later(next, Math.max(2600, n * 390));
-  const u = new SpeechSynthesisUtterance(spoken(text)), i = who === 't' ? 0 : 1 + D.people.indexOf(who); let ended = false;
+  const u = new SpeechSynthesisUtterance(demoSpoken(text)), i = who === 't' ? 0 : 1 + D.people.indexOf(who); let ended = false;
   const end = () => { if (ended) return; ended = true; later(next, 450); };
   u.voice = list[0]; u.lang = u.voice.lang; u.rate = 0.98; u.pitch = i ? [1.35, 0.8, 1.25, 0.9][(i - 1) % 4] : 1;
   u.onend = end; u.onerror = () => { if (!ended) { ended = true; later(next, Math.max(2600, n * 390)); } };
   speak.now = u; speechSynthesis.speak(u); later(end, n * 750 + 5000);   // carry on even if the voice stalls
 }
-function hush() { turn++; timers.forEach(clearTimeout); timers = []; if ('speechSynthesis' in window) speechSynthesis.cancel(); Shop.sound(false); }
+function hush() { turn++; timers.forEach(clearTimeout); timers = []; player.pause(); if (canTalk) speechSynthesis.cancel(); Shop.sound(false); }
 
 /* ---- playing the script ---- */
 /* Everything a line changes in the room, apart from speaking. Also used, without the show, to skip ahead. */
@@ -99,7 +109,7 @@ function panel() {
   if (!started) return;
   out.push(el('div', { className: 'btns' },
     over ? btn('Watch again', () => { c.picks = []; go(0); }, { id: 'again', className: 'go' }) : btn(playing ? 'Pause' : 'Continue', playing ? pause : resume, { id: 'play', className: 'go' }),
-    'speechSynthesis' in window && !over ? btn(voiceOn ? 'Turn voice off' : 'Turn voice on', () => { voiceOn = !voiceOn; playing ? play(at) : panel(); }, { id: 'voice' }) : null));
+    !over ? btn(voiceOn ? 'Turn voice off' : 'Turn voice on', () => { voiceOn = !voiceOn; playing ? play(at) : panel(); }, { id: 'voice' }) : null));
   if (over) out.push(el('div', {}, el('h2', { textContent: 'The class is over' }), el('p', { textContent: `Your shop makes ${inr(c.profit)} a day. You can still walk around it.` }), el('p', {}, el('a', { href: 'class.html', textContent: 'Teach or join a live class' })), el('p', {}, el('a', { href: 'index.html#shop', textContent: 'Try the case on your own' }))));
   else if (poll !== null) {
     const s = CASE.steps[poll], k = counts(), sum = k.reduce((a, b) => a + b, 0);
