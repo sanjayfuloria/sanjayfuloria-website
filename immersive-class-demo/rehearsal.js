@@ -3,7 +3,7 @@ function rehearsalRoom(name, got) {
   const NAMES = 'Aarav Diya Kabir Meera Rohan Ananya Farhan Lakshmi Joseph Priya Vikram Sana Arjun Nisha'.split(' ');
   const ASKS = ['Does this work for a small town shop?', 'Is the discount ever worth it?', 'How would we test this in a real store?'];
   const me = { id: 1, name, teacher: true, hand: false, x: -2.4, z: -2.3, yaw: 0 }, votes = new Map();
-  const them = NAMES.map((n, i) => ({ id: i + 2, name: n, teacher: false, hand: false, x: -3.2 + (i % 7) * 1.05, z: 1 + Math.floor(i / 7) * 0.9, yaw: Math.PI }));
+  const them = NAMES.map((n, i) => ({ id: i + 2, name: n, look: 'mwmwmwmwmwmwmw'[i], teacher: false, hand: false, x: -3.2 + (i % 7) * 1.05, z: 1 + Math.floor(i / 7) * 0.9, yaw: Math.PI }));
   const S = { picks: [], board: { k: 'text', title: 'Welcome', lines: ['The class will begin shortly.'] }, poll: null, mark: null };
   const pick = a => a[Math.floor(Math.random() * a.length)], people = () => got({ t: 'people', list: [me, ...them].map(p => ({ ...p })) });
   const poll = () => S.poll && { ...S.poll, counts: [0, 1, 2].map(i => [...votes.values()].filter(v => v === i).length) }, state = () => got({ t: 'state', picks: S.picks, board: S.board, poll: poll(), mark: S.mark });

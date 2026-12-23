@@ -10,9 +10,9 @@ let at = -1, playing = false, started = false, turn = 0, timers = [], voiceOn = 
 let c = { picks: [], mine: false, profit: runCase(CASE, []).profit }, poll = null, votes = [], ready = false;
 
 /* ---- the room ---- */
-const teacher = { id: 1, name: D.teacher, teacher: true, hand: false, x: -2.4, z: -2.3, yaw: 0.35 };
+const teacher = { id: 1, name: D.teacher, look: 'm', teacher: true, hand: false, x: -2.4, z: -2.3, yaw: 0.35 };
 const SEATS = [[-1.5, 0.9], [1.5, 0.9], [-2.6, 1.3], [2.6, 1.3], [-1.6, 2.1], [1.6, 2.1], [-3.7, 1.8], [3.7, 1.8], [-2.8, 2.7], [2.8, 2.7]];
-const them = D.people.map((name, i) => { const [x, z] = SEATS[i]; return { id: i + 2, name, teacher: false, hand: false, x, z, yaw: Math.atan2(-x * 0.6, -5.8 - z) }; });
+const them = D.people.map((name, i) => { const [x, z] = SEATS[i]; return { id: i + 2, name, look: D.women.includes(name) ? 'w' : 'm', teacher: false, hand: false, x, z, yaw: Math.atan2(-x * 0.6, -5.8 - z) }; });
 const draw = () => Shop.crowd([teacher, ...them]);
 const val = f => typeof f === 'function' ? f(c) : f;
 /* Moves the visitor gently, unless they have walked off by themselves or wear a headset. */

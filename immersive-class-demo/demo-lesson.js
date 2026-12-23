@@ -5,6 +5,7 @@
 const DEMO_CLASS = {
   teacher: 'Prof. Anand',
   people: ['Diya', 'Kabir', 'Meera', 'Rohan', 'Ananya', 'Farhan', 'Lakshmi', 'Joseph', 'Priya', 'Vikram'],
+  women: ['Diya', 'Meera', 'Ananya', 'Lakshmi', 'Priya'],   // which figure each one gets
   lines: lesson(),
 };
 function lesson() {

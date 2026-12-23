@@ -16,3 +16,4 @@
 @media(max-width:820px){#cap{position:static;width:auto;border-radius:0;min-height:98px;font-size:17px}}
 /* the teacher's camera */
 #cam{position:absolute;right:12px;top:12px;width:clamp(116px,26%,230px);height:auto;aspect-ratio:4/3;border:3px solid var(--gold);border-radius:10px;background:#12282b}#cam.self{transform:scaleX(-1)}
+select{font:inherit;font-size:16px;color:inherit;min-height:44px;width:100%;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:6px 10px}

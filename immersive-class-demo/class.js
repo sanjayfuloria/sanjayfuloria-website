@@ -11,14 +11,17 @@ fetch(API + '/status').then(r => r.ok ? r.json() : Promise.reject()).then(s => {
 }).catch(() => $('status').textContent = 'The live room isn’t switched on at this address. You can still rehearse.');
 if (location.hash === '#teach') $('t-name').focus();
 
-async function enter(body) {
+/* The chosen figure travels in front of the name, as in "w|Asha", so the server needs no change. */
+const figure = p => { const m = /^([wm])\|(.+)$/.exec(p.name); return m ? { ...p, look: m[1], name: m[2] } : p; };
+const named = (name, look) => (look ? look + '|' : '') + name;
+async function enter(body, name) {
   $('err').textContent = ''; Voice.listen();
   let r, d; try { r = await fetch(API + '/join', { method: 'POST', body: JSON.stringify(body) }); d = await r.json(); } catch { $('err').textContent = 'Can’t reach the live room. Check your connection and try again.'; return; }
   if (!r.ok) { $('err').textContent = d.error || 'That didn’t work. Please try again.'; return; }
-  me = { ...d, name: body.name }; $('t-key').value = ''; link = liveLink(d.s); open();
+  me = { ...d, name }; $('t-key').value = ''; link = liveLink(d.s); open();
 }
-$('f-join').addEventListener('submit', e => { e.preventDefault(); enter({ name: $('j-name').value, code: $('j-code').value }); });
-$('f-teach').addEventListener('submit', e => { e.preventDefault(); enter({ name: $('t-name').value, key: $('t-key').value }); });
+$('f-join').addEventListener('submit', e => { e.preventDefault(); enter({ name: named($('j-name').value, $('j-look').value), code: $('j-code').value }, $('j-name').value); });
+$('f-teach').addEventListener('submit', e => { e.preventDefault(); enter({ name: named($('t-name').value, $('t-look').value), key: $('t-key').value }, $('t-name').value); });
 $('rehearse').addEventListener('click', () => { sim = true; me = { id: 1, teacher: true, x: -2.4, z: -2.3, code: '1234', name: $('t-name').value || 'Teacher' }; link = rehearsalRoom(me.name, got); open(); });
 
 /* ---- the live link: server events down, small posts up ---- */
@@ -40,7 +43,7 @@ const flag = t => { $('flag').hidden = !t && !sim; $('flag').textContent = t || 
 function got(m) {
   if (m.t === 'state') { const q = S.poll && S.poll.q; S = m; if (!m.poll || m.poll.q !== q || m.poll.counts.every(c => !c)) mine = null; Shop.set(S.picks, 0); drawBoard(); Shop.mark(m.mark); side(); if (!me.teacher) watchCam(!!m.cam); }
   else if (m.t === 'poll') { S.poll = m.poll; drawBoard(); boardPanel(); lessonPanel(); }
-  else if (m.t === 'people') { people = m.list; drawPeople(); }
+  else if (m.t === 'people') { people = m.list.map(figure); drawPeople(); }
   else if (m.t === 'move') { for (const p of people) if (m.m[p.id]) [p.x, p.z, p.yaw] = m.m[p.id]; Shop.crowd(people.filter(p => p.id !== me.id)); }
   else if (m.t === 'react') Shop.react(m.id, m.e);
   else if (m.t === 'voice') { if (!Voice.play(m.d)) soundHint(); }
@@ -48,7 +51,7 @@ function got(m) {
   else if (m.t === 'cam') { if (!me.teacher) watchCam(m.on); }
   else if (m.t === 'mark') Shop.mark(m.at);
   else if (m.t === 'gather') Shop.goTo(-3.2 + (me.id % 7) * 1.05, 0.6 + (me.id % 4) * 0.8, 0);
-  else if (m.t === 'ask') { asks = [m, ...asks].slice(0, 40); drawAsks(); }
+  else if (m.t === 'ask') { asks = [figure(m), ...asks].slice(0, 40); drawAsks(); }
   else if (m.t === 'end' || m.t === 'removed') { over = true; link.leave(); Voice.stop(); Camera.stop(); Camera.unwatch(); showCam(false); $('side').replaceChildren(el('div', {}, el('h2', { textContent: m.t === 'end' ? 'The class has ended' : 'You were removed from the class' }), el('p', {}, el('a', { href: 'class.html', textContent: 'Back to the entrance' })))); }
 }
 const cast = (t, o = {}) => link.act({ t, ...o });

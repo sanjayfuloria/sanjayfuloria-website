@@ -26,17 +26,9 @@ const Shop = (() => {
     const m = new T.Mesh(g, new T.MeshLambertMaterial({ map: weave(c, c === 0xe39a12 || c === 0xf0c24b ? 0xb3123f : 0xf0c24b), side: T.DoubleSide }));
     m.position.set(x, y, z); m.rotation.y = ry; (p || S).add(m); return m;
   }
-  function person(i) {
-    const g = new T.Group(), c = SARI[(i * 3 + 1) % SARI.length], skin = [0x8d5a3b, 0xa9714b, 0x6f4429][i % 3];
-    const add = (geo, col, y, x = 0, z = 0) => { const m = new T.Mesh(geo, mat(col)); m.position.set(x, y, z); g.add(m); return m; };
-    add(new T.CylinderGeometry(0.15, 0.27, 0.95, 14), c, 0.48);
-    add(new T.CylinderGeometry(0.17, 0.16, 0.45, 14), i % 2 ? c : 0xf4efe6, 1.15);
-    add(new T.SphereGeometry(0.125, 16, 12), skin, 1.53);
-    add(new T.SphereGeometry(0.135, 16, 12, 0, 6.3, 0, 1.75), 0x17110f, 1.55, 0, -0.02);
-    for (const x of [-0.045, 0.045]) add(new T.SphereGeometry(0.016, 8, 6), 0x17110f, 1.53, x, 0.118);
-    if (!(i % 2)) { const s = add(new T.BoxGeometry(0.12, 0.62, 0.36), c, 1.12); s.rotation.z = 0.5; }
-    g.scale.setScalar(0.96 + (i % 4) * 0.03); S.add(g);
-    return { g, at: i * 1.7, wait: 0, to: null };
+  function person(i, look) {
+    const { g, arm } = People3D.make(T, i, look, weave); S.add(g);
+    return { g, arm, at: i * 1.7, wait: 0, to: null };
   }
 
   function build() {
@@ -154,18 +146,17 @@ const Shop = (() => {
     g.fillStyle = bg; g.beginPath(); g.roundRect(256 - w / 2, 8, w, 80, 40); g.fill(); g.fillStyle = fg; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, 256, 52, 470);
     const t = new T.CanvasTexture(k); t.colorSpace = T.SRGBColorSpace; const s = new T.Sprite(new T.SpriteMaterial({ map: t, transparent: true })); s.scale.set(h * 5.33, h, 1); return s;
   }
-  const drop = o => o.traverse(m => { m.geometry && !m.isSprite && m.geometry.dispose(); if (m.material) { m.material.map && m.material.map.dispose(); m.material.dispose(); } });
-  /* list: [{id, name, teacher, hand, x, z, yaw}] without yourself */
+  const drop = o => o.traverse(m => { if (m.userData.shared) return; m.geometry && !m.isSprite && m.geometry.dispose(); if (m.material) { m.material.map && m.material.map.dispose(); m.material.dispose(); } });
+  /* list: [{id, name, look: 'w' or 'm' or nothing, teacher, hand, x, z, yaw}] without yourself */
   function crowd(list) {
     if (!S) return; const seen = new Set();
     for (const u of list) {
       seen.add(u.id); let a = avatars.get(u.id);
       if (!a) {
-        const { g } = person(u.id); g.position.set(u.x, 0, u.z); if (u.name) { const tag = label(u.name, u.teacher ? '#f2a900' : '#083d43', u.teacher ? '#12282b' : '#ffffff', u.teacher ? 0.26 : 0.2); tag.position.y = 1.96; g.add(tag); }
-        const hand = new T.Mesh(new T.SphereGeometry(0.075, 12, 8), mat(0xf2a900)), arm = new T.Mesh(new T.CylinderGeometry(0.04, 0.04, 0.6, 8), mat(0xf4efe6)); hand.position.set(0.24, 1.86, 0); arm.position.set(0.22, 1.5, 0); g.add(hand, arm);
-        a = { g, hand, arm, pops: [] }; avatars.set(u.id, a);
+        const { g, arm } = person(u.id, u.look); g.position.set(u.x, 0, u.z); if (u.name) { const tag = label(u.name, u.teacher ? '#f2a900' : '#083d43', u.teacher ? '#12282b' : '#ffffff', u.teacher ? 0.26 : 0.2); tag.position.y = 1.96; g.add(tag); }
+        a = { g, arm, up: 0, pops: [] }; avatars.set(u.id, a);
       }
-      a.x = u.x; a.z = u.z; a.yaw = u.yaw; a.hand.visible = a.arm.visible = !!u.hand;
+      a.x = u.x; a.z = u.z; a.yaw = u.yaw; a.hand = !!u.hand;
     }
     for (const [id, a] of avatars) if (!seen.has(id)) { S.remove(a.g); drop(a.g); avatars.delete(id); }
     need = true;
@@ -179,7 +170,7 @@ const Shop = (() => {
     strip.visible = R.xr.isPresenting && !!strip.userData.on; const here = cam.getWorldPosition(eye()), k = Math.min(1, dt * 7);
     for (const a of avatars.values()) {
       const p = a.g.position; p.x += (a.x - p.x) * k; p.z += (a.z - p.z) * k;
-      const d = Math.atan2(Math.sin(a.yaw - a.g.rotation.y), Math.cos(a.yaw - a.g.rotation.y)); a.g.rotation.y += d * k;
+      const d = Math.atan2(Math.sin(a.yaw - a.g.rotation.y), Math.cos(a.yaw - a.g.rotation.y)); a.g.rotation.y += d * k; a.up += ((a.hand ? 1 : 0) - a.up) * k; a.arm.rotation.set(-0.25 * a.up, 0, -2.95 * a.up);
       a.g.visible = Math.hypot(p.x - here.x, p.z - here.z) > 0.7;
       a.pops = a.pops.filter(q => { q.t += dt; q.s.position.y = 2.05 + q.t * 0.35; if (q.t < 2.2) return true; a.g.remove(q.s); drop(q.s); return false; });
     }
